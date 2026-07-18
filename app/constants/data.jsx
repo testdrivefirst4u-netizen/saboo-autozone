@@ -1,0 +1,130 @@
+// data/products.js
+
+export const scvproducts = [
+  {
+    id: 1,
+    name: "Bada Dost i2",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/img/dost-i3-plus-thumbnail.png",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+  {
+    id: 2,
+    name: "Dost Plus",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/img/DostPlus-XL/Dostplus-xl-banner.jpg",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/maruti-swift-car-on-road-price-in-hyderabad",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+  {
+    id: 3,
+    name: "Dost Strong",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/img/dost-strong-new-banner.webp",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/maruti-swift-car-on-road-price-in-hyderabad",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+  // ... add the rest of SCV products here (same as your original list)
+];
+
+export const lcvproducts = [
+  {
+    id: 1,
+    name: "Partner 6 Tyre",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/img/Ashok-Leyland-partner-6tyre-banner.webp",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+  {
+    id: 2,
+    name: "Partner 4 Tyre",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/car-thumbnails/partnet-4-tyre.webp",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+];
+
+export const passengerproducts = [
+  {
+    id: 1,
+    name: "School Bus",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/car-thumbnails/MiTR-School-Bus_Banner-Mobile-360x288px.jpg",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+  {
+    id: 2,
+    name: "Staff Bus",
+    price: "6.49 L",
+    logo: "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/thumnails/swiftlogo-new.webp",
+    img: "/car-thumbnails/02_MiTR-Staff-Bus_Banner-Mobile-360x288px.jpg",
+    brouchure:
+      "https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/Arena/brochures/Saboo_RKS_New_Swift_brouchre.pdf",
+    explore: "/",
+    bookNow: "/",
+    power: "60",
+    engine: "Z12E",
+    transmission: "5 MT/AT",
+    mileage: "25.75",
+    seating: "5",
+    fuel: "Petrol",
+  },
+];
