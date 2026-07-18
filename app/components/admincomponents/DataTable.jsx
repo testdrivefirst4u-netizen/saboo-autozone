@@ -3,7 +3,18 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import { RefreshCw } from 'lucide-react';
+import {
+  RefreshCw,
+  Download,
+  RotateCcw,
+  CalendarRange,
+  Inbox,
+  ChevronLeft,
+  ChevronRight,
+  AlertTriangle,
+} from 'lucide-react';
+
+const BRAND = '#9E2A31';
 
 export default function DataTable({
   title = 'Records',
@@ -25,7 +36,7 @@ export default function DataTable({
 
   const router = useRouter();
 
-  /** ✅ Common error handler */
+  /** Common error handler */
   const handleAuthError = (err) => {
     console.error(err);
     if (err.response?.status === 401) {
@@ -36,7 +47,7 @@ export default function DataTable({
     }
   };
 
-  /** ✅ Normal fetch */
+  /** Normal fetch */
   const fetchData = async (pageNum = 1, limit = pageSize) => {
     try {
       setLoading(true);
@@ -54,7 +65,7 @@ export default function DataTable({
     }
   };
 
-  /** ✅ Filter fetch (date range) */
+  /** Filter fetch (date range) */
   const fetchFilteredData = async () => {
     if (!startDate || !endDate) return;
 
@@ -74,7 +85,7 @@ export default function DataTable({
     }
   };
 
-  /** ✅ Runs whenever page / filter changes */
+  /** Runs whenever page / filter changes */
   useEffect(() => {
     if (isFilterActive) {
       fetchFilteredData();
@@ -155,115 +166,125 @@ export default function DataTable({
   });
 
   return (
-    <div className='p-6 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 '>
+    <div>
       {/* Header */}
-      <div className='flex flex-col md:flex-row justify-between items-center mb-8'>
+      <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6'>
         <div>
-          <h1 className='text-4xl font-extrabold text-gray-800 tracking-tight'>
-            {title}
-          </h1>
-          <p className='text-gray-600 mt-1'>{subtitle}</p>
+          <h1 className='text-2xl font-extrabold text-gray-900'>{title}</h1>
+          <p className='text-gray-500 mt-1 text-sm'>{subtitle}</p>
         </div>
-        <div className='flex flex-wrap gap-2 mt-4 md:mt-0 items-center'>
-          {/* ✅ Page Size Dropdown */}
+
+        <div className='flex flex-wrap items-center gap-2'>
           <select
             value={pageSize}
             onChange={(e) => {
               setPageSize(Number(e.target.value));
               setPage(1);
             }}
-            className='border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400'
+            className='border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#9E2A31]/30 transition'
           >
             <option value={10}>10 / page</option>
             <option value={20}>20 / page</option>
             <option value={30}>30 / page</option>
           </select>
 
-          {/* Date Filters */}
-          <input
-            type='date'
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className='border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400'
-          />
-          <input
-            type='date'
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className='border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400'
-          />
+          <div className='flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg pl-3 pr-2 py-1.5'>
+            <CalendarRange size={14} className='text-gray-400 shrink-0' />
+            <input
+              type='date'
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className='text-sm text-gray-700 focus:outline-none w-[120px]'
+            />
+            <span className='text-gray-300'>–</span>
+            <input
+              type='date'
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className='text-sm text-gray-700 focus:outline-none w-[120px]'
+            />
+          </div>
 
           <button
             onClick={handleApplyFilter}
-            className='px-4 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-500 transition'
+            className='px-3.5 py-2 rounded-lg text-sm font-semibold text-white shadow-sm hover:opacity-90 transition'
+            style={{ backgroundColor: BRAND }}
           >
-            Apply Filter
+            Apply
           </button>
           <button
             onClick={handleReset}
-            className='px-4 py-2 bg-red-600 text-white rounded-lg shadow hover:bg-red-500 transition'
+            className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 transition'
           >
+            <RotateCcw size={14} />
             Reset
           </button>
           <button
             onClick={handleDownloadCSV}
-            className='px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-500 transition'
+            className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-green-600 text-white hover:bg-green-700 shadow-sm transition'
           >
-            Download CSV
+            <Download size={14} />
+            CSV
           </button>
           <button
             onClick={handleRefresh}
-            className='px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-500 transition flex items-center gap-2'
+            className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 transition'
           >
-            <RefreshCw className={loading ? 'animate-spin' : ''} size={18} />
+            <RefreshCw className={loading ? 'animate-spin' : ''} size={14} />
             Refresh
           </button>
         </div>
       </div>
 
       {/* Table */}
-      <div className='overflow-x-auto shadow-2xl rounded-2xl border border-gray-200'>
+      <div className='bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden'>
         {loading && data.length === 0 ? (
-          <div className='text-center py-10 text-lg animate-pulse'>
-            Loading...
+          <div className='p-4 space-y-3'>
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className='h-9 bg-gray-100 rounded-lg animate-pulse' />
+            ))}
           </div>
         ) : error ? (
-          <div className='text-center py-10 text-red-600 text-lg'>
-            Something went wrong
+          <div className='flex flex-col items-center justify-center py-16 text-gray-400'>
+            <AlertTriangle size={28} className='mb-3 text-red-300' />
+            <p className='font-medium text-gray-500'>Something went wrong</p>
+            <p className='text-sm mt-1'>Please try refreshing.</p>
           </div>
         ) : (
-          <div className='max-h-[500px] overflow-y-auto'>
-            <table className='table-auto w-full border-collapse'>
-              <thead className='bg-gradient-to-r from-gray-800 to-gray-700 text-white text-sm sticky top-0 z-10'>
+          <div className='max-h-[560px] overflow-auto'>
+            <table className='w-full text-sm border-collapse'>
+              <thead className='bg-gray-50 text-gray-500 uppercase text-xs sticky top-0 z-10 border-b border-gray-200'>
                 <tr>
                   {columns.map((col) => (
-                    <th key={col.key} className='p-3 text-left font-semibold'>
+                    <th key={col.key} className='px-4 py-3 text-left font-semibold whitespace-nowrap'>
                       {col.label}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className='text-sm'>
+              <tbody className='divide-y divide-gray-100'>
                 {processedData.length > 0 ? (
                   processedData.map((row) => (
-                    <tr
-                      key={row.id}
-                      className='border-b hover:bg-gray-100 transition duration-300'
-                    >
+                    <tr key={row.id} className='hover:bg-[#9E2A31]/[0.04] transition-colors'>
                       {columns.map((col) => (
-                        <td key={col.key} className='p-3 text-gray-700'>
-                          {row[col.key]}
+                        <td key={col.key} className='px-4 py-3 text-gray-700 align-top'>
+                          {row[col.key] || <span className='text-gray-300'>—</span>}
                         </td>
                       ))}
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td
-                      colSpan={columns.length}
-                      className='text-center py-5 text-gray-500'
-                    >
-                      No data available
+                    <td colSpan={columns.length} className='py-16'>
+                      <div className='flex flex-col items-center justify-center text-gray-400'>
+                        <Inbox size={28} className='mb-3 text-gray-300' />
+                        <p className='font-medium text-gray-500'>No records found</p>
+                        <p className='text-sm mt-1'>
+                          {isFilterActive
+                            ? 'Try a different date range.'
+                            : 'New enquiries will show up here.'}
+                        </p>
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -275,21 +296,25 @@ export default function DataTable({
 
       {/* Pagination */}
       {!isFilterActive && (
-        <div className='flex justify-center items-center gap-4 mt-6'>
+        <div className='flex justify-center items-center gap-3 mt-5'>
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1 || loading}
-            className='px-4 py-2 bg-gray-600 text-white rounded-lg shadow hover:bg-gray-500 transition disabled:opacity-50'
+            aria-label='Previous page'
+            className='w-9 h-9 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition'
           >
-            Prev
+            <ChevronLeft size={16} />
           </button>
-          <span className='font-semibold text-gray-700'>Page {page}</span>
+          <span className='text-sm font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-full px-4 py-1.5'>
+            Page {page}
+          </span>
           <button
             onClick={() => setPage((p) => p + 1)}
             disabled={!hasMore || loading}
-            className='px-4 py-2 bg-gray-600 text-white rounded-lg shadow hover:bg-gray-500 transition disabled:opacity-50'
+            aria-label='Next page'
+            className='w-9 h-9 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition'
           >
-            Next
+            <ChevronRight size={16} />
           </button>
         </div>
       )}
