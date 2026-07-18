@@ -10,6 +10,9 @@ export const metadata = {
   title: SeoData.Contact.title,
   description: SeoData.Contact.description,
   keywords: SeoData.Contact.keywords,
+  alternates: {
+    canonical: 'https://sabooautozone.com/contact',
+  },
   openGraph: {
     title: SeoData.Contact.title,
     description: SeoData.Contact.description,

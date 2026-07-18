@@ -50,9 +50,11 @@ export default function VehicleSpecsAccordion({
 
             </div>
 
-            <p className="text-blue-700 mt-4 font-medium">
-              {vehicleColor}
-            </p>
+            {vehicleColor && (
+              <p className="text-blue-700 mt-4 font-medium">
+                {vehicleColor}
+              </p>
+            )}
 
           </div>
 

@@ -10,6 +10,9 @@ export const metadata = {
     'Explore Saboo AutoZone’s network of Ashok Leyland showrooms and service centers in Hyderabad. Find nearby outlets, book service appointments, and locate authorized sales and service facilities.',
   keywords:
     'Ashok Leyland showrooms Hyderabad, Ashok Leyland service centers Hyderabad, Ashok Leyland outlets, Saboo AutoZone showrooms, Saboo AutoZone service centers',
+  alternates: {
+    canonical: 'https://sabooautozone.com/outlets',
+  },
   openGraph: {
     title:
       'Ashok Leyland Showrooms & Service Centers in Hyderabad | Saboo AutoZone',

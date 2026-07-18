@@ -13,6 +13,9 @@ export const metadata = {
     'Commercial Vehicle Loan',
     'Ashok Leyland Loan EMI',
   ],
+  alternates: {
+    canonical: 'https://sabooautozone.com/finance',
+  },
   openGraph: {
     title: 'Ashok Leyland Truck Finance',
     description:

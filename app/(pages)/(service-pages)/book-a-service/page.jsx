@@ -22,7 +22,7 @@ export const metadata = {
     title: 'Book Ashok Leyland Service | Saboo AutoZone',
     description:
       'Book Ashok Leyland truck & commercial vehicle service online. Hassle-free booking, doorstep pickup available across Hyderabad & Telangana.',
-    url: 'https://sabooautozone.com/service',
+    url: 'https://sabooautozone.com/book-a-service',
     siteName: 'Saboo AutoZone',
     images: [
       {
@@ -35,7 +35,7 @@ export const metadata = {
     type: 'website',
   },
   alternates: {
-    canonical: 'https://sabooautozone.com/service',
+    canonical: 'https://sabooautozone.com/book-a-service',
   },
 };
 

@@ -7,6 +7,9 @@ export const metadata = {
   title: VehiclesMeta.Vehicles.title,
   description: VehiclesMeta.Vehicles.description,
   keywords: VehiclesMeta.Vehicles.keywords,
+  alternates: {
+    canonical: 'https://sabooautozone.com/vehicles',
+  },
   openGraph: {
     title: VehiclesMeta.Vehicles.title,
     description: VehiclesMeta.Vehicles.description,

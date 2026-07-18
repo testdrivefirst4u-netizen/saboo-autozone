@@ -21,6 +21,9 @@ export const metadata = {
     'Commercial Vehicle Insurance',
     'Ashok Leyland Insurance Claim',
   ],
+  alternates: {
+    canonical: 'https://sabooautozone.com/insurance',
+  },
   openGraph: {
     title: 'Ashok Leyland Truck Insurance',
     description:

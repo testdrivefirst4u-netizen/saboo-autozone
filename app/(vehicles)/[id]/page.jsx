@@ -40,6 +40,9 @@ export async function generateMetadata({ params }) {
       vehicle.seo?.description ||
       `Ashok Leyland ${vehicle.title} on-road price in Hyderabad. Check technical specifications, mileage, features at Saboo AutoZone showrooms. Call 91002 55555 for best offers.`,
     keywords: vehicle.seo?.keywords || undefined,
+    alternates: {
+      canonical: `https://sabooautozone.com/${vehicle.slug}`,
+    },
     openGraph: {
       title: vehicle.seo?.title || `Ashok Leyland ${vehicle.title} - Price & Specifications`,
       description: vehicle.seo?.description || vehicle.desc,
@@ -143,7 +146,7 @@ export default async function VehiclePage({ params }) {
             title='Know Your Vehicle'
             subtitle="Check out all the new variants and their key features"
             vehicleImage={vehicle.image}
-            vehicleColor='Casablanca White'
+            vehicleColor={vehicle.colors?.[0]?.name}
             specs={vehicle.specsData}
           />
         </div>

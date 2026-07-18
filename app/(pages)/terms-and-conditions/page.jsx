@@ -1,6 +1,13 @@
-'use client';
-
 import React from 'react';
+
+export const metadata = {
+  title: 'Privacy Policy | Saboo AutoZone',
+  description:
+    "Saboo AutoZone's privacy policy — how we collect, use, and protect the personal information you share with us as an authorised Ashok Leyland dealer in Hyderabad.",
+  alternates: {
+    canonical: 'https://sabooautozone.com/terms-and-conditions',
+  },
+};
 
 export default function PrivacyPolicy() {
   return (

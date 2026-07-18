@@ -13,11 +13,14 @@ export const metadata = {
     'Find authorized Ashok Leyland commercial vehicle service centers in Hyderabad. Book service appointments, get genuine parts, and keep your trucks in top condition with Saboo AutoZone.',
   keywords:
     'Ashok Leyland service center Hyderabad, Ashok Leyland truck service, commercial vehicle service, Ashok Leyland spare parts, Saboo AutoZone service',
+  alternates: {
+    canonical: 'https://sabooautozone.com/service-outlets',
+  },
   openGraph: {
     title: 'Ashok Leyland Service Centers in Hyderabad | Saboo AutoZone',
     description:
       'Locate Ashok Leyland authorized service outlets in Hyderabad. Reliable service, genuine parts, and expert support for your commercial vehicles.',
-    url: 'https://sabooautozone.com/service', // adjust with your real URL
+    url: 'https://sabooautozone.com/service-outlets',
     siteName: 'Saboo AutoZone',
     images: [
       {

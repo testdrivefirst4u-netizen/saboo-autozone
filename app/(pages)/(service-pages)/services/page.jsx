@@ -9,6 +9,9 @@ export const metadata = {
     'Discover Ashok Leyland services in Hyderabad with Saboo AutoZone. Explore easy finance options and comprehensive insurance services for your commercial vehicles.',
   keywords:
     'Ashok Leyland Services Hyderabad, Ashok Leyland Finance Hyderabad, Ashok Leyland Insurance Hyderabad, Saboo AutoZone Services, Commercial Vehicle Finance, Commercial Vehicle Insurance',
+  alternates: {
+    canonical: 'https://sabooautozone.com/services',
+  },
   openGraph: {
     title:
       'Ashok Leyland Services in Hyderabad | Finance & Insurance | Saboo AutoZone',
