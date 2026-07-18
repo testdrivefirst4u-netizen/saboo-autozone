@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { ConnectDB } from '../../../../lib/config/db';
 import Blog from '../../../../lib/models/blog';
 import { isAuthenticated } from '../../../../lib/auth';
@@ -64,6 +65,10 @@ export async function PUT(req, { params }) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
 
+    revalidatePath('/blogs');
+    revalidatePath(`/blogs/${blog.slug}`);
+    revalidatePath('/sitemap.xml');
+
     return NextResponse.json({ success: true, data: blog });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -84,6 +89,10 @@ export async function DELETE(req, { params }) {
     if (!blog) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
+
+    revalidatePath('/blogs');
+    revalidatePath(`/blogs/${blog.slug}`);
+    revalidatePath('/sitemap.xml');
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { ConnectDB } from '../../../../lib/config/db';
 import Vehicle from '../../../../lib/models/vehicle';
 import { isAuthenticated } from '../../../../lib/auth';
@@ -64,6 +65,10 @@ export async function PUT(req, { params }) {
       return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 });
     }
 
+    revalidatePath('/vehicles');
+    revalidatePath(`/${vehicle.slug}`);
+    revalidatePath('/sitemap.xml');
+
     return NextResponse.json({ success: true, data: vehicle });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -84,6 +89,10 @@ export async function DELETE(req, { params }) {
     if (!vehicle) {
       return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 });
     }
+
+    revalidatePath('/vehicles');
+    revalidatePath(`/${vehicle.slug}`);
+    revalidatePath('/sitemap.xml');
 
     return NextResponse.json({ success: true });
   } catch (error) {

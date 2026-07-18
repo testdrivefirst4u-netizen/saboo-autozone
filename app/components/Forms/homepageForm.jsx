@@ -79,7 +79,7 @@ const RequestCallback = () => {
       id='homepageEnquiry'
       className='py-16 bg-gradient-to-br from-[#fdf4f0] via-white to-white scroll-mt-24'
     >
-      <div className='max-w-5xl mx-auto px-4'>
+      <div className='max-w-7xl mx-auto px-4'>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}

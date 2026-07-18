@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { ConnectDB } from '../../../lib/config/db';
 import Blog from '../../../lib/models/blog';
 import { isAuthenticated } from '../../../lib/auth';
@@ -57,6 +58,11 @@ export async function POST(req) {
     }
 
     const blog = await Blog.create({ ...body, slug });
+
+    revalidatePath('/blogs');
+    revalidatePath(`/blogs/${slug}`);
+    revalidatePath('/sitemap.xml');
+
     return NextResponse.json({ success: true, data: blog }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

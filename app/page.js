@@ -6,6 +6,11 @@ import BlogSection from './components/BlogSection.jsx';
 import Testimonials from './components/Testimonials.jsx';
 import Offerings from './components/Offerings.jsx';
 import CoreValues from './components/CoreValues'
+import { getAllBanners } from '../lib/getBanners';
+
+// Banners are managed from /admin/banners; revalidate periodically so
+// changes go live without needing a full redeploy.
+export const revalidate = 60;
 
 export const metadata = {
   title:
@@ -42,10 +47,12 @@ export const metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const banners = await getAllBanners();
+
   return (
     <main>
-      <Hero />
+      <Hero banners={banners} />
       <RequestCallback />
       <CardSlider />
       <Offerings />

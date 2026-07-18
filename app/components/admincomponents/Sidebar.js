@@ -13,11 +13,13 @@ import {
   Wrench,
   Truck,
   Newspaper,
+  GalleryHorizontalEnd,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 const menuItems = [
   { name: 'Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' },
+  { name: 'Banners', icon: GalleryHorizontalEnd, path: '/admin/banners' },
   { name: 'Vehicles', icon: Truck, path: '/admin/vehicles' },
   { name: 'Blogs', icon: Newspaper, path: '/admin/blogs' },
   { name: 'Popup', icon: Bell, path: '/admin/popup' },
