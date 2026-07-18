@@ -1,7 +1,16 @@
 import { getVehicleBySlug } from '../../../lib/getVehicle';
 import { getVehicleProsCons, getVehicleFAQs } from '../../constants/vehiclesData/prosConsFaq';
 import { getVehicleSpecStrip, getVehicleFeaturePills } from '../../constants/vehiclesData/specStrip';
+import StructuredData from '../../components/StructuredData';
 import Banner from '../../components/vehicles-components/Banner';
+
+// "₹ 8.65 Lakh* onwards" -> 865000. Returns undefined (no fabricated
+// price) when the field is blank or doesn't contain a parseable number.
+function parsePriceINR(priceStr) {
+  const match = String(priceStr || '').match(/(\d+(\.\d+)?)/);
+  if (!match) return undefined;
+  return Math.round(Number(match[1]) * 100000);
+}
 import VehicleIntroCard from '../../components/vehicles-components/VehicleIntroCard';
 import VehicleForm from '../../components/Forms/vehicleForm';
 import VehicleHighlights from '../../components/vehicles-components/VehicleHighlights';
@@ -74,12 +83,40 @@ export default async function VehiclePage({ params }) {
     })),
   };
 
+  const priceINR = parsePriceINR(vehicle.price);
+
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `Ashok Leyland ${vehicle.title}`,
+    description: vehicle.desc,
+    image: [vehicle.image, vehicle.banner].filter(Boolean),
+    brand: { '@type': 'Brand', name: vehicle.category === 'Electric' ? 'Switch Mobility' : 'Ashok Leyland' },
+    ...(priceINR && {
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: priceINR,
+        availability: 'https://schema.org/InStock',
+        url: `https://sabooautozone.com/${vehicle.slug}`,
+        seller: { '@type': 'AutoDealer', name: 'Saboo AutoZone' },
+      },
+    }),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sabooautozone.com' },
+      { '@type': 'ListItem', position: 2, name: 'Vehicles', item: 'https://sabooautozone.com/vehicles' },
+      { '@type': 'ListItem', position: 3, name: vehicle.title, item: `https://sabooautozone.com/${vehicle.slug}` },
+    ],
+  };
+
   return (
     <div>
-      <script
-        type='application/ld+json'
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      <StructuredData data={[faqSchema, productSchema, breadcrumbSchema]} />
       <Banner
         imageSrc={vehicle.banner}
         altText={vehicle.alt}
@@ -94,6 +131,7 @@ export default async function VehiclePage({ params }) {
         />
         <VehicleSpecsStrip
           title={vehicle.title}
+          slug={vehicle.slug}
           brochureLink={vehicle.brochure}
           specs={specStrip}
           image={vehicle.image}

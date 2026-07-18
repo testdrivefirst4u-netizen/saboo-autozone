@@ -6,6 +6,35 @@ import { IoPricetagsOutline } from 'react-icons/io5';
 import { FaTelegramPlane, FaRegEnvelope } from 'react-icons/fa';
 import { MdPhoneInTalk } from 'react-icons/md';
 import { showroomLocation } from '../../../constants/showrooms-outlets/showrooms';
+import StructuredData from '../../../components/StructuredData';
+
+// Pulls the real lat/lng already embedded in each outlet's Google Maps
+// iframe URL (params 3d=lat, 2d=lng) instead of hand-transcribing them.
+function extractGeo(embedUrl) {
+  const lat = embedUrl.match(/!3d(-?\d+\.?\d*)/)?.[1];
+  const lng = embedUrl.match(/!2d(-?\d+\.?\d*)/)?.[1];
+  if (!lat || !lng) return undefined;
+  return { '@type': 'GeoCoordinates', latitude: Number(lat), longitude: Number(lng) };
+}
+
+const showroomsSchema = showroomLocation.map((loc) => ({
+  '@context': 'https://schema.org',
+  '@type': 'AutoDealer',
+  name: `Saboo AutoZone - ${loc.location}`,
+  parentOrganization: { '@type': 'AutoDealer', name: 'Saboo AutoZone' },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: loc.address,
+    addressLocality: loc.location,
+    addressRegion: 'Telangana',
+    addressCountry: 'IN',
+  },
+  geo: extractGeo(loc.link),
+  telephone: loc.number,
+  email: 'sales@sabooautozone.com',
+  hasMap: loc.direction,
+  brand: { '@type': 'Brand', name: 'Ashok Leyland' },
+}));
 
 export const metadata = {
   title: 'Ashok Leyland Showrooms in Hyderabad | Saboo Autozone',
@@ -43,6 +72,7 @@ export const metadata = {
 const Page = () => {
   return (
     <>
+      <StructuredData data={showroomsSchema} />
       {/* Banner */}
       <Image
         src='/img/outlets-banner.webp'

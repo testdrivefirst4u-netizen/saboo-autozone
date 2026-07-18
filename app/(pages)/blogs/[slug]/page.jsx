@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { IoIosHome } from 'react-icons/io';
 import { Calendar, User, ArrowLeft } from 'lucide-react';
 import { getBlogBySlug, getAllBlogs } from '../../../../lib/getBlogs';
+import StructuredData from '../../../components/StructuredData';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -56,8 +57,38 @@ export default async function BlogDetailPage({ params }) {
 
   const paragraphs = (post.content || '').split(/\n{2,}/).filter(Boolean);
 
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    image: post.coverImage
+      ? [post.coverImage.startsWith('http') ? post.coverImage : `https://sabooautozone.com${post.coverImage}`]
+      : undefined,
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt || post.createdAt,
+    author: { '@type': 'Organization', name: post.author || 'Saboo AutoZone' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Saboo AutoZone',
+      logo: { '@type': 'ImageObject', url: 'https://sabooautozone.com/img/logo.webp' },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://sabooautozone.com/blogs/${post.slug}` },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sabooautozone.com' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://sabooautozone.com/blogs' },
+      { '@type': 'ListItem', position: 3, name: post.title, item: `https://sabooautozone.com/blogs/${post.slug}` },
+    ],
+  };
+
   return (
     <div>
+      <StructuredData data={[articleSchema, breadcrumbSchema]} />
       {/* Header */}
       <div className='bg-gradient-to-br from-[#9E2A31] to-[#7f2127] py-14'>
         <div className='max-w-4xl mx-auto px-4'>

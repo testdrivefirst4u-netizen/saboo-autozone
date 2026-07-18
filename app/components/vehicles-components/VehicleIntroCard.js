@@ -18,6 +18,14 @@ const COLOR_NAMES = {
 
 const colorName = (hex) => COLOR_NAMES[hex?.toLowerCase()] || "Custom";
 
+// Colors used to be plain hex strings; the CMS now stores { name, hex } so
+// admins can set a real name. This keeps both shapes working — older
+// static-fallback vehicles still ship as plain strings.
+const normalizeColor = (c) =>
+  typeof c === "string"
+    ? { name: colorName(c), hex: c }
+    : { name: c?.name?.trim() || colorName(c?.hex), hex: c?.hex };
+
 export default function VehicleIntroCard({
   image,
   altText = "Vehicle Image",
@@ -31,7 +39,8 @@ export default function VehicleIntroCard({
   colorImages = {},
 }) {
   const [language, setLanguage] = useState("1");
-  const [selectedColor, setSelectedColor] = useState(colors[0] || null);
+  const normalizedColors = colors.map(normalizeColor);
+  const [selectedColor, setSelectedColor] = useState(normalizedColors[0]?.hex || null);
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -59,6 +68,8 @@ export default function VehicleIntroCard({
 
   const displayImage = (selectedColor && colorImages[selectedColor]) || image;
   const hasColorPhoto = Boolean(selectedColor && colorImages[selectedColor]);
+  const selectedColorName =
+    normalizedColors.find((c) => c.hex === selectedColor)?.name || colorName(selectedColor);
 
   return (
     <div className="rounded-3xl border border-gray-100 shadow-sm bg-white p-5 md:p-8 mb-6">
@@ -79,34 +90,34 @@ export default function VehicleIntroCard({
             />
           </div>
 
-          {colors.length > 0 && (
+          {normalizedColors.length > 0 && (
             <div className="mt-4 flex items-center justify-between flex-wrap gap-3">
               <span className="text-sm text-gray-500">
                 Colour:{" "}
                 <span className="font-medium text-gray-800">
-                  {colorName(selectedColor)}
+                  {selectedColorName}
                 </span>
                 {!hasColorPhoto && (
                   <span className="text-gray-400"> (reference image)</span>
                 )}
               </span>
               <div className="flex gap-3">
-                {colors.map((color, idx) => (
+                {normalizedColors.map((color, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => setSelectedColor(color)}
-                    aria-label={`View in ${colorName(color)}`}
-                    aria-pressed={selectedColor === color}
-                    title={colorName(color)}
+                    onClick={() => setSelectedColor(color.hex)}
+                    aria-label={`View in ${color.name}`}
+                    aria-pressed={selectedColor === color.hex}
+                    title={color.name}
                     className={`w-7 h-7 rounded-full border-2 transition-all duration-200 ${
-                      selectedColor === color
+                      selectedColor === color.hex
                         ? "scale-110 ring-2 ring-offset-2"
                         : "border-gray-300 hover:scale-105 hover:border-gray-400"
                     }`}
                     style={{
-                      backgroundColor: color,
-                      borderColor: selectedColor === color ? BRAND : undefined,
+                      backgroundColor: color.hex,
+                      borderColor: selectedColor === color.hex ? BRAND : undefined,
                       "--tw-ring-color": BRAND,
                     }}
                   />

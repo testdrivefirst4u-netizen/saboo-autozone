@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, ArrowRight } from 'lucide-react';
+import { FileText, ArrowRight, Scale } from 'lucide-react';
 import Modal from '../Modal';
 import VehicleForm from '../Forms/vehicleForm';
 import VehicleExteriorInterior from './VehicleExteriorInterior';
@@ -21,6 +22,7 @@ const SCROLLABLE_TABS = new Set(['specifications']);
 
 export default function VehicleSpecsStrip({
   title,
+  slug,
   brochureLink,
   specs = [],
   image,
@@ -77,6 +79,15 @@ export default function VehicleSpecsStrip({
               <FileText size={18} />
               Download Brochure
             </a>
+          )}
+          {slug && (
+            <Link
+              href={`/compare?vehicles=${slug}`}
+              className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-[#9E2A31] transition"
+            >
+              <Scale size={18} />
+              Compare
+            </Link>
           )}
           <button
             onClick={() => setBookingOpen(true)}

@@ -73,6 +73,7 @@ export default function Navbar() {
   const navItems = [
     { name: 'Home', href: '/' },
     { name: 'Vehicles', href: '/vehicles', dropdown: 'vehicles' },
+    { name: 'Compare', href: '/compare' },
     {
       name: 'Services',
       href: '/services',

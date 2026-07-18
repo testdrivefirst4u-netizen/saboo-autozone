@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -16,12 +17,15 @@ import {
   Newspaper,
   GalleryHorizontalEnd,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 const BRAND = '#9E2A31';
 
-const menuGroups = [
+// 'leads' role accounts only ever see the Leads group — enforced again
+// (defense in depth) in middleware.js at the route level.
+const ADMIN_ONLY_GROUPS = [
   {
     label: 'Overview',
     items: [{ name: 'Dashboard', icon: LayoutDashboard, path: '/admin/dashboard' }],
@@ -35,21 +39,42 @@ const menuGroups = [
       { name: 'Popup', icon: Bell, path: '/admin/popup' },
     ],
   },
-  {
-    label: 'Leads',
-    items: [
-      { name: 'On Road Price', icon: Car, path: '/admin/on-road-price' },
-      { name: 'Service', icon: Wrench, path: '/admin/service' },
-      { name: 'Insurance', icon: Shield, path: '/admin/insurance' },
-      { name: 'Finance', icon: DollarSign, path: '/admin/finance' },
-      { name: 'Contact-Us', icon: Phone, path: '/admin/contact' },
-    ],
-  },
 ];
+
+const LEADS_GROUP = {
+  label: 'Leads',
+  items: [
+    { name: 'On Road Price', icon: Car, path: '/admin/on-road-price' },
+    { name: 'Service', icon: Wrench, path: '/admin/service' },
+    { name: 'Insurance', icon: Shield, path: '/admin/insurance' },
+    { name: 'Finance', icon: DollarSign, path: '/admin/finance' },
+    { name: 'Contact-Us', icon: Phone, path: '/admin/contact' },
+  ],
+};
+
+const TEAM_GROUP = {
+  label: 'Team',
+  items: [{ name: 'Users', icon: Users, path: '/admin/users' }],
+};
 
 export default function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const [role, setRole] = useState(undefined); // undefined = still loading
+
+  useEffect(() => {
+    fetch('/api/auth/session')
+      .then((res) => res.json())
+      .then((data) => setRole(data?.data?.role || 'leads'))
+      .catch(() => setRole('leads'));
+  }, []);
+
+  const menuGroups =
+    role === 'admin'
+      ? [...ADMIN_ONLY_GROUPS, LEADS_GROUP, TEAM_GROUP]
+      : role === 'leads'
+      ? [LEADS_GROUP]
+      : [];
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -84,6 +109,10 @@ export default function Sidebar() {
 
       {/* Menu Items */}
       <nav className='flex-1 px-4 py-3 space-y-6 overflow-y-auto custom-scrollbar'>
+        {role === undefined &&
+          [...Array(3)].map((_, i) => (
+            <div key={i} className='h-9 mx-3 rounded-xl bg-gray-800/70 animate-pulse' />
+          ))}
         {menuGroups.map((group) => (
           <div key={group.label}>
             <p className='px-3 mb-1.5 text-[11px] font-bold uppercase tracking-widest text-gray-500'>

@@ -1,12 +1,23 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import Sidebar from '../components/admincomponents/Sidebar';
 import { Bell, LogOut, User } from 'lucide-react';
 
+const ROLE_LABEL = { admin: 'Admin', leads: 'Leads Staff' };
+
 export default function AdminLayout({ children }) {
   const router = useRouter();
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/auth/session')
+      .then((res) => res.json())
+      .then((data) => data?.data && setSession(data.data))
+      .catch(() => {});
+  }, []);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -35,10 +46,15 @@ export default function AdminLayout({ children }) {
             </button>
 
             {/* Profile */}
-            <button className='flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full hover:bg-indigo-100 transition'>
+            <div
+              className='flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full'
+              title={session?.email}
+            >
               <User className='h-4 w-4' />
-              <span className='text-sm font-medium'>Admin</span>
-            </button>
+              <span className='text-sm font-medium'>
+                {session ? ROLE_LABEL[session.role] || session.email : 'Admin'}
+              </span>
+            </div>
 
             {/* Logout */}
             <button

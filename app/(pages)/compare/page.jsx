@@ -1,0 +1,65 @@
+import Link from 'next/link';
+import { IoIosHome } from 'react-icons/io';
+import { getAllVehicles } from '../../../lib/getVehicle';
+import CompareClient from '../../components/vehicles-components/CompareClient';
+
+export async function generateMetadata({ searchParams }) {
+  const sp = await searchParams;
+  const slugs = (sp.vehicles || '').split(',').filter(Boolean);
+
+  if (slugs.length >= 2) {
+    const vehicles = await getAllVehicles();
+    const names = slugs
+      .map((slug) => vehicles.find((v) => v.slug === slug)?.title)
+      .filter(Boolean);
+
+    if (names.length >= 2) {
+      const title = `Compare ${names.join(' vs ')} | Saboo AutoZone`;
+      const description = `Side-by-side comparison of ${names.join(', ')} — power, payload, GVW, engine and pricing. Ashok Leyland commercial vehicles at Saboo AutoZone, Hyderabad.`;
+      return {
+        title,
+        description,
+        alternates: { canonical: `https://sabooautozone.com/compare?vehicles=${slugs.join(',')}` },
+        openGraph: { title, description, url: `https://sabooautozone.com/compare?vehicles=${slugs.join(',')}` },
+      };
+    }
+  }
+
+  return {
+    title: 'Compare Ashok Leyland Vehicles | Saboo AutoZone',
+    description:
+      'Compare Ashok Leyland LCVs and electric vehicles side-by-side — power, payload, GVW, engine, fuel type and pricing. Find the right commercial vehicle at Saboo AutoZone, Hyderabad.',
+    alternates: { canonical: 'https://sabooautozone.com/compare' },
+  };
+}
+
+export default async function ComparePage({ searchParams }) {
+  const sp = await searchParams;
+  const slugs = (sp.vehicles || '').split(',').filter(Boolean);
+  const allVehicles = await getAllVehicles();
+
+  return (
+    <div>
+      <div className="bg-gradient-to-br from-[#9E2A31] to-[#7f2127] py-14">
+        <div className="max-w-7xl mx-auto px-4">
+          <ol className="flex items-center text-sm text-white/70 mb-4">
+            <li>
+              <Link href="/" className="flex items-center gap-1 hover:text-white">
+                <IoIosHome className="text-lg" />
+                Home
+              </Link>
+            </li>
+            <li className="mx-2">/</li>
+            <li className="text-white">Compare</li>
+          </ol>
+          <h1 className="text-3xl md:text-4xl font-bold text-white">Compare Vehicles</h1>
+          <p className="text-white/80 mt-2 max-w-xl">
+            Pick up to 4 vehicles to see power, payload, GVW, engine and pricing side by side.
+          </p>
+        </div>
+      </div>
+
+      <CompareClient allVehicles={allVehicles} initialSelectedSlugs={slugs} />
+    </div>
+  );
+}

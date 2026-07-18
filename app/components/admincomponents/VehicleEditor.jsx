@@ -129,6 +129,11 @@ export default function VehicleEditor({ vehicle }) {
   const [form, setForm] = useState({
     ...emptyVehicle,
     ...vehicle,
+    // Older vehicles may still have colors as plain hex strings — normalize
+    // to { name, hex } so the form always has both fields to edit.
+    colors: (vehicle?.colors ?? []).map((c) =>
+      typeof c === 'string' ? { name: '', hex: c } : c
+    ),
     values: { ...emptyVehicle.values, ...vehicle?.values },
     seo: { ...emptyVehicle.seo, ...vehicle?.seo },
     specsDataText: JSON.stringify(vehicle?.specsData ?? [], null, 2),
@@ -177,11 +182,11 @@ export default function VehicleEditor({ vehicle }) {
   };
 
   // --- Colors ---
-  const addColor = () => set('colors', [...form.colors, '#ffffff']);
-  const updateColor = (i, hex) =>
+  const addColor = () => set('colors', [...form.colors, { name: '', hex: '#ffffff' }]);
+  const updateColor = (i, field, value) =>
     set(
       'colors',
-      form.colors.map((c, idx) => (idx === i ? hex : c))
+      form.colors.map((c, idx) => (idx === i ? { ...c, [field]: value } : c))
     );
   const removeColor = (i) => set('colors', form.colors.filter((_, idx) => idx !== i));
 
@@ -439,18 +444,24 @@ export default function VehicleEditor({ vehicle }) {
           >
             {form.colors.length > 0 ? (
               <div className='flex flex-wrap gap-3'>
-                {form.colors.map((hex, i) => (
+                {form.colors.map((color, i) => (
                   <div key={i} className='flex items-center gap-2 border rounded-lg px-2 py-1.5'>
                     <input
                       type='color'
-                      value={/^#[0-9a-fA-F]{3,8}$/.test(hex) ? hex : '#ffffff'}
-                      onChange={(e) => updateColor(i, e.target.value)}
-                      className='w-8 h-8 border-0 p-0 bg-transparent'
+                      value={/^#[0-9a-fA-F]{3,8}$/.test(color.hex) ? color.hex : '#ffffff'}
+                      onChange={(e) => updateColor(i, 'hex', e.target.value)}
+                      className='w-8 h-8 border-0 p-0 bg-transparent shrink-0'
                     />
                     <input
-                      className='w-24 text-sm border-0 focus:outline-none'
-                      value={hex}
-                      onChange={(e) => updateColor(i, e.target.value)}
+                      className='w-28 text-sm border-0 focus:outline-none placeholder:text-gray-300'
+                      placeholder='Name (e.g. Ruby Red)'
+                      value={color.name || ''}
+                      onChange={(e) => updateColor(i, 'name', e.target.value)}
+                    />
+                    <input
+                      className='w-24 text-sm border-0 border-l border-gray-100 pl-2 focus:outline-none'
+                      value={color.hex}
+                      onChange={(e) => updateColor(i, 'hex', e.target.value)}
                     />
                     <button type='button' onClick={() => removeColor(i)} aria-label='Remove color'>
                       <Trash2 size={14} className='text-gray-400 hover:text-red-600' />
