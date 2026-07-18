@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Menu, X, Zap } from 'lucide-react';
 import { FaCaretRight } from 'react-icons/fa';
+import { Skeleton } from './Skeleton';
 
 const BRAND = '#9E2A31';
 
@@ -246,9 +247,20 @@ export default function Navbar() {
                       </Link>
                     ))}
                   </div>
+                ) : selectedTab === 0 && lcvLoading ? (
+                  <div className='grid grid-cols-3 lg:grid-cols-5 gap-4 flex-1'>
+                    {[...Array(5)].map((_, i) => (
+                      <div key={i} className='rounded-2xl border border-gray-100 overflow-hidden'>
+                        <Skeleton className='h-24 rounded-none' />
+                        <div className='p-2.5'>
+                          <Skeleton className='h-4 w-3/4' />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ) : selectedTab === 0 ? (
                   <div className='flex-1 flex items-center justify-center text-gray-400 text-sm py-16'>
-                    {lcvLoading ? 'Loading vehicles...' : 'No vehicles available right now.'}
+                    No vehicles available right now.
                   </div>
                 ) : (
                   <div className='flex-1 flex flex-col items-center justify-center text-center py-16'>

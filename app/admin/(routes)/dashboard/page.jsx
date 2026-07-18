@@ -9,7 +9,6 @@ import {
   Wrench,
   Car,
   Truck,
-  Loader2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -21,6 +20,7 @@ import {
   Legend,
   CartesianGrid,
 } from 'recharts';
+import { Skeleton } from '../../../components/Skeleton';
 
 const STAT_CARDS = [
   { key: 'contact', label: 'Contact Enquiries', icon: Phone, color: '#0EA5E9' },
@@ -59,8 +59,25 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className='flex items-center justify-center py-24 text-gray-400'>
-        <Loader2 className='animate-spin mr-2' /> Loading dashboard...
+      <div className='p-6 space-y-8'>
+        <div>
+          <Skeleton className='h-9 w-48 mb-2' />
+          <Skeleton className='h-4 w-72' />
+        </div>
+
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className='h-32' />
+          ))}
+        </div>
+
+        <div className='grid grid-cols-2 lg:grid-cols-5 gap-4'>
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className='h-28' />
+          ))}
+        </div>
+
+        <Skeleton className='h-96 w-full' />
       </div>
     );
   }

@@ -7,13 +7,14 @@ import { Autoplay, Navigation } from 'swiper/modules';
 import { GrFormNext, GrFormPrevious } from 'react-icons/gr';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Zap, Loader2 } from 'lucide-react';
+import { Zap } from 'lucide-react';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
 
 import Modal from '../Modal';
 import QuickBookForm from '../Forms/quickBookForm';
+import { Skeleton } from '../Skeleton';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -158,8 +159,16 @@ const MyTabs = () => {
           {tabs.map((tab) => (
             <Tab.Panel key={tab.name} className='rounded-xl bg-white p-3'>
               {tab.name === 'LCV' && loading ? (
-                <div className='flex items-center justify-center py-16 text-gray-400'>
-                  <Loader2 className='animate-spin mr-2' /> Loading vehicles...
+                <div className='grid grid-cols-2 lg:grid-cols-4 gap-4'>
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className='rounded-3xl border border-gray-100 overflow-hidden'>
+                      <Skeleton className='h-[250px] rounded-none' />
+                      <div className='p-4 space-y-2'>
+                        <Skeleton className='h-4 w-3/4' />
+                        <Skeleton className='h-3.5 w-1/2' />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : tab.products.length > 0 ? (
                 <ProductCarousel products={tab.products} onBookNow={setBookingVehicle} />

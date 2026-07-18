@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { toast } from 'react-toastify';
 import { Plus, Pencil, Trash2, Loader2, ExternalLink } from 'lucide-react';
+import { SkeletonTableRows } from '../../../components/Skeleton';
 
 export default function AdminBlogsPage() {
   const [blogs, setBlogs] = useState([]);
@@ -68,8 +69,18 @@ export default function AdminBlogsPage() {
       </div>
 
       {loading ? (
-        <div className='flex items-center justify-center py-20 text-gray-400'>
-          <Loader2 className='animate-spin mr-2' /> Loading...
+        <div className='bg-white rounded-xl border border-gray-200 overflow-hidden'>
+          <table className='w-full text-sm'>
+            <thead className='bg-gray-50 text-gray-500 uppercase text-xs'>
+              <tr>
+                <th className='text-left px-4 py-3'>Post</th>
+                <th className='text-left px-4 py-3'>Category</th>
+                <th className='text-left px-4 py-3'>Status</th>
+                <th className='text-right px-4 py-3'>Actions</th>
+              </tr>
+            </thead>
+            <SkeletonTableRows rows={6} cols={4} />
+          </table>
         </div>
       ) : blogs.length === 0 ? (
         <div className='text-center py-20 text-gray-400'>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Plus, Pencil, Trash2, Loader2, ShieldCheck, Headset } from 'lucide-react';
 import Modal from '../../../components/Modal';
+import { SkeletonTableRows } from '../../../components/Skeleton';
 
 const ROLE_META = {
   admin: { label: 'Admin', icon: ShieldCheck, className: 'bg-[#9E2A31]/10 text-[#9E2A31]' },
@@ -119,8 +120,19 @@ export default function AdminUsersPage() {
       </div>
 
       {loading ? (
-        <div className='flex items-center justify-center py-20 text-gray-400'>
-          <Loader2 className='animate-spin mr-2' /> Loading...
+        <div className='bg-white rounded-xl border border-gray-200 overflow-hidden'>
+          <table className='w-full text-sm'>
+            <thead className='bg-gray-50 text-gray-500 uppercase text-xs'>
+              <tr>
+                <th className='text-left px-4 py-3'>Name</th>
+                <th className='text-left px-4 py-3'>Email</th>
+                <th className='text-left px-4 py-3'>Role</th>
+                <th className='text-left px-4 py-3'>Added</th>
+                <th className='text-right px-4 py-3'>Actions</th>
+              </tr>
+            </thead>
+            <SkeletonTableRows rows={4} cols={5} />
+          </table>
         </div>
       ) : users.length === 0 ? (
         <div className='text-center py-20 text-gray-400'>
