@@ -66,7 +66,7 @@ export default function VehicleSpecsStrip({
     <div className="mb-6">
       {/* Title bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 py-4">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900">{title}</h1>
+        <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900">{title}</h2>
 
         <div className="flex items-center gap-4">
           {brochureLink && (

@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  Layers,
 } from 'lucide-react';
 import { ImageKitUploader, ImageKitMultiUploader } from './ImageKitUploader';
 
@@ -31,6 +32,7 @@ const emptyVehicle = {
   category: 'LCV',
   type: 'SCV Goods Carrier',
   price: '',
+  variants: [],
   desc: '',
   banner: '',
   image: '',
@@ -59,6 +61,7 @@ const VALUE_ICONS = {
 const NAV_SECTIONS = [
   { id: 'basic-info', label: 'Basic Info' },
   { id: 'images', label: 'Images' },
+  { id: 'variants', label: 'Variants' },
   { id: 'colors', label: 'Colors' },
   { id: 'highlights', label: 'Highlights' },
   { id: 'spec-strip', label: 'Spec Cards' },
@@ -180,6 +183,15 @@ export default function VehicleEditor({ vehicle }) {
     set('title', title);
     if (!slugTouched) set('slug', slugify(title));
   };
+
+  // --- Variants ---
+  const addVariant = () => set('variants', [...form.variants, { name: '', price: '' }]);
+  const updateVariant = (i, field, value) =>
+    set(
+      'variants',
+      form.variants.map((v, idx) => (idx === i ? { ...v, [field]: value } : v))
+    );
+  const removeVariant = (i) => set('variants', form.variants.filter((_, idx) => idx !== i));
 
   // --- Colors ---
   const addColor = () => set('colors', [...form.colors, { name: '', hex: '#ffffff' }]);
@@ -426,6 +438,53 @@ export default function VehicleEditor({ vehicle }) {
                 onChange={(urls) => set('interiorImages', urls)}
               />
             </div>
+          </SectionCard>
+
+          <SectionCard
+            id='variants'
+            icon={Layers}
+            title='Variants'
+            subtitle='Only needed if this model is sold as multiple distinct configurations, each with its own price — e.g. Partner 4 Tyre (CBC/FSD/HSD) or MiTR (CBC/Fully Built). Leave empty for single-configuration vehicles.'
+            action={
+              <button
+                type='button'
+                onClick={addVariant}
+                className='inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 shrink-0'
+              >
+                <Plus size={16} /> Add variant
+              </button>
+            }
+          >
+            {form.variants.length > 0 ? (
+              <div className='space-y-2'>
+                {form.variants.map((variant, i) => (
+                  <div key={i} className='grid grid-cols-12 gap-2 items-center bg-gray-50 rounded-xl p-2'>
+                    <input
+                      className={`${inputClass} col-span-6 mt-0`}
+                      placeholder='Variant name (e.g. FSD)'
+                      value={variant.name}
+                      onChange={(e) => updateVariant(i, 'name', e.target.value)}
+                    />
+                    <input
+                      className={`${inputClass} col-span-5 mt-0`}
+                      placeholder='Price (e.g. ₹ 16.50 Lakh* onwards)'
+                      value={variant.price}
+                      onChange={(e) => updateVariant(i, 'price', e.target.value)}
+                    />
+                    <button
+                      type='button'
+                      onClick={() => removeVariant(i)}
+                      aria-label='Remove variant'
+                      className='col-span-1 flex justify-center'
+                    >
+                      <Trash2 size={16} className='text-gray-400 hover:text-red-600' />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyRow>No variants added — click &quot;Add variant&quot; if this model needs them.</EmptyRow>
+            )}
           </SectionCard>
 
           <SectionCard

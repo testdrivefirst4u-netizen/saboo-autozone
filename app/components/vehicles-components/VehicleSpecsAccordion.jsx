@@ -2,17 +2,22 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { Plus, Minus, ArrowRight } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+import { Plus, Minus, ArrowRight, ChevronDown } from "lucide-react"
+
+const BRAND = "#9E2A31"
 
 export default function VehicleSpecsAccordion({
   title,
   subtitle,
   vehicleImage,
   vehicleColor,
+  variants = [],
   specs
 }) {
 
   const [active, setActive] = useState(0)
+  const [variantListOpen, setVariantListOpen] = useState(false)
 
   const toggle = (index) => {
     setActive(active === index ? null : index)
@@ -54,6 +59,63 @@ export default function VehicleSpecsAccordion({
               <p className="text-blue-700 mt-4 font-medium">
                 {vehicleColor}
               </p>
+            )}
+
+            {variants.length > 0 && (
+              <div className="mt-6 max-w-md mx-auto lg:mx-0 text-left">
+                <button
+                  type="button"
+                  onClick={() => setVariantListOpen((v) => !v)}
+                  aria-expanded={variantListOpen}
+                  className="w-full flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-full px-5 py-3.5 shadow-sm hover:shadow-md transition"
+                >
+                  <span className="font-semibold" style={{ color: BRAND }}>
+                    Select Variant
+                  </span>
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 transition-transform duration-200 ${
+                      variantListOpen ? "rotate-180" : ""
+                    }`}
+                    style={{ color: BRAND }}
+                  />
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {variantListOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-3 bg-white rounded-2xl border border-gray-100 shadow-lg divide-y divide-gray-100">
+                        {variants.map((v, i) => (
+                          <div
+                            key={i}
+                            className="flex items-center justify-between gap-4 px-5 py-4"
+                          >
+                            <span className="font-semibold" style={{ color: BRAND }}>
+                              {title} - {v.name || `Variant ${i + 1}`}
+                            </span>
+                            {v.price && (
+                              <span className="text-right shrink-0">
+                                <span className="block text-[10px] font-semibold text-gray-400 uppercase tracking-wide">
+                                  Onwards
+                                </span>
+                                <span className="block text-lg font-bold" style={{ color: BRAND }}>
+                                  {v.price}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             )}
 
           </div>

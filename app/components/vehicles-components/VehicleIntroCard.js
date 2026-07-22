@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Download, Phone, ChevronDown, ArrowRight } from "lucide-react";
+import Modal from "../Modal";
+import VehicleForm from "../Forms/vehicleForm";
 
 const BRAND = "#9E2A31";
 
@@ -33,6 +35,7 @@ export default function VehicleIntroCard({
   modelName,
   subTitle = "Ex-Showroom price in Hyderabad",
   price,
+  variants = [],
   brochureLink,
   description,
   colors = [],
@@ -41,7 +44,9 @@ export default function VehicleIntroCard({
   const [language, setLanguage] = useState("1");
   const normalizedColors = colors.map(normalizeColor);
   const [selectedColor, setSelectedColor] = useState(normalizedColors[0]?.hex || null);
+  const [selectedVariant, setSelectedVariant] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
 
   useEffect(() => {
     const getLang = () => localStorage.getItem("language") || "1";
@@ -54,11 +59,6 @@ export default function VehicleIntroCard({
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
-  const handleScrollToComponent = () => {
-    const element = document.getElementById("onRoadPriceComponent");
-    if (element) element.scrollIntoView({ behavior: "smooth" });
-  };
-
   const disclaimer =
     language === "2"
       ? "ధరలు ఎప్పుడైనా మార్పుకు లోబడి ఉంటాయి, చివరి ధర షోరూమ్‌లో భాగస్వామ్యం చేయబడుతుంది"
@@ -66,6 +66,7 @@ export default function VehicleIntroCard({
       ? "कीमतों में किसी भी समय परिवर्तन किया जा सकता है, अंतिम कीमत शोरूम में साझा की जाएगी"
       : "Prices are subject to change at any time, final price will be shared at showroom.";
 
+  const displayPrice = (variants[selectedVariant]?.price || '').trim() || price;
   const displayImage = (selectedColor && colorImages[selectedColor]) || image;
   const hasColorPhoto = Boolean(selectedColor && colorImages[selectedColor]);
   const selectedColorName =
@@ -140,13 +141,13 @@ export default function VehicleIntroCard({
           </h1>
           <p className="text-sm text-gray-500 mt-1">{subTitle}</p>
 
-          {price && (
+          {displayPrice && (
             <div className="mt-4">
               <span
                 className="text-2xl md:text-3xl font-extrabold"
                 style={{ color: BRAND }}
               >
-                {price}
+                {displayPrice}
               </span>
               <sup className="text-sm ml-0.5" style={{ color: BRAND }}>
                 *
@@ -154,6 +155,36 @@ export default function VehicleIntroCard({
               <p className="text-xs text-gray-400 italic mt-1">
                 * {disclaimer}
               </p>
+            </div>
+          )}
+
+          {variants.length > 0 && (
+            <div className="mt-3">
+              <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Variant
+              </span>
+              <div className="flex flex-wrap gap-2 mt-1.5">
+                {variants.map((variant, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedVariant(idx)}
+                    aria-pressed={selectedVariant === idx}
+                    className={`px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200 ${
+                      selectedVariant === idx
+                        ? "text-white shadow-sm"
+                        : "text-gray-600 border-gray-200 hover:border-gray-300"
+                    }`}
+                    style={
+                      selectedVariant === idx
+                        ? { backgroundColor: BRAND, borderColor: BRAND }
+                        : undefined
+                    }
+                  >
+                    {variant.name || `Variant ${idx + 1}`}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -186,7 +217,7 @@ export default function VehicleIntroCard({
           {/* Buttons */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
-              onClick={handleScrollToComponent}
+              onClick={() => setFormOpen(true)}
               className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold uppercase text-white rounded-md transition hover:opacity-90"
               style={{ backgroundColor: BRAND }}
             >
@@ -215,6 +246,15 @@ export default function VehicleIntroCard({
           </div>
         </div>
       </div>
+
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} className="max-w-lg">
+        <VehicleForm
+          title={`Get On Road Price of ${modelName}`}
+          image={image}
+          vehicleName={modelName}
+          compact
+        />
+      </Modal>
     </div>
   );
 }

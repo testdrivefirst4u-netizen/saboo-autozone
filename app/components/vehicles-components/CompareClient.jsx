@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, Plus, ArrowRight, Scale } from 'lucide-react';
+import { Search, X, Plus, Scale, ArrowLeftRight, Download, ArrowRight } from 'lucide-react';
+import Modal from '../Modal';
+import VehicleForm from '../Forms/vehicleForm';
 
 const BRAND = '#9E2A31';
 const MAX_COMPARE = 4;
@@ -33,6 +35,7 @@ export default function CompareClient({ allVehicles, initialSelectedSlugs }) {
   );
   const [search, setSearch] = useState('');
   const [pickerOpen, setPickerOpen] = useState(selected.length < 2);
+  const [bookingVehicle, setBookingVehicle] = useState(null);
 
   const selectedSlugs = new Set(selected.map((v) => v.slug));
 
@@ -129,13 +132,13 @@ export default function CompareClient({ allVehicles, initialSelectedSlugs }) {
                 />
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-80 overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 max-h-80 overflow-y-auto pr-1">
                 {filtered.map((v) => (
                   <button
                     key={v.slug}
                     onClick={() => addVehicle(v)}
                     disabled={selected.length >= MAX_COMPARE}
-                    className="flex items-center gap-3 text-left rounded-xl border border-gray-100 hover:border-[#9E2A31] hover:bg-[#9E2A31]/5 p-2.5 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex items-center gap-3 text-left rounded-xl border border-gray-100 hover:border-[#9E2A31] hover:bg-[#9E2A31]/5 active:bg-[#9E2A31]/10 p-2.5 transition disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span className="relative w-12 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                       {v.image && <Image src={v.image} alt={v.title} fill className="object-cover" />}
@@ -159,59 +162,99 @@ export default function CompareClient({ allVehicles, initialSelectedSlugs }) {
 
       {/* Comparison table */}
       {selected.length >= 2 ? (
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 shadow-sm bg-white">
-          <table className="w-full border-collapse min-w-[640px]">
-            <thead>
-              <tr>
-                <th className="w-40 p-4 text-left align-bottom" />
-                {selected.map((v) => (
-                  <th key={v.slug} className="p-4 align-bottom min-w-[220px]">
-                    <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-100 mb-3">
-                      {v.image && (
-                        <Image src={v.image} alt={v.title} fill className="object-cover" />
-                      )}
-                    </div>
-                    <p className="font-bold text-gray-900 text-left">{v.title}</p>
-                    <p className="text-sm font-semibold text-left" style={{ color: BRAND }}>
-                      {v.price || 'Price on request'}
-                    </p>
-                    <div className="flex gap-2 mt-3">
-                      <Link
-                        href={`/${v.slug}`}
-                        className="flex-1 text-center text-xs font-bold text-[#9E2A31] border border-[#9E2A31] rounded-full py-2 hover:bg-[#9E2A31]/5 transition"
+        <div>
+          {/* Swipe hint — only relevant once content overflows, i.e. on small screens */}
+          {selected.length > 1 && (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-gray-400 mb-2 sm:hidden">
+              <ArrowLeftRight size={13} />
+              Swipe sideways to compare
+            </p>
+          )}
+
+          <div className="overflow-x-auto rounded-2xl border border-gray-200 shadow-sm bg-white">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  {/* Sticky label column so it stays visible while scrolling through vehicles */}
+                  <th className="sticky left-0 z-10 bg-white w-24 sm:w-40 p-2.5 sm:p-4 text-left align-bottom border-r border-gray-100" />
+                  {selected.map((v) => (
+                    <th key={v.slug} className="p-2.5 sm:p-4 align-bottom min-w-[160px] sm:min-w-[220px]">
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-100 mb-2 sm:mb-3">
+                        {v.image && (
+                          <Image src={v.image} alt={v.title} fill className="object-cover" />
+                        )}
+                      </div>
+                      <p className="font-bold text-gray-900 text-left text-sm sm:text-base leading-snug">
+                        {v.title}
+                      </p>
+                      <p className="text-xs sm:text-sm font-semibold text-left" style={{ color: BRAND }}>
+                        {v.price || 'Price on request'}
+                      </p>
+
+                      {/* Book Now — primary action, centered between the secondary links */}
+                      <button
+                        type="button"
+                        onClick={() => setBookingVehicle(v)}
+                        className="w-full flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold text-white rounded-full py-2 sm:py-2.5 mt-2 sm:mt-3 hover:opacity-90 transition"
+                        style={{ backgroundColor: BRAND }}
                       >
-                        View Details
-                      </Link>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              <tr className="bg-gray-50">
-                <td className="p-4 text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                  Category
-                </td>
-                {selected.map((v) => (
-                  <td key={v.slug} className="p-4 text-sm text-gray-700">
-                    {v.category === 'Electric' ? 'Electric' : v.type || 'LCV'}
-                  </td>
-                ))}
-              </tr>
-              {SPEC_ROWS.map((row, i) => (
-                <tr key={row.key} className={i % 2 === 0 ? '' : 'bg-gray-50'}>
-                  <td className="p-4 text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                    {row.label}
+                        Book Now
+                        <ArrowRight size={13} />
+                      </button>
+
+                      <div className="flex gap-2 mt-2">
+                        {v.brochure && (
+                          <a
+                            href={v.brochure}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 flex items-center justify-center gap-1 text-center text-[11px] sm:text-xs font-bold text-gray-600 border border-gray-200 rounded-full py-1.5 sm:py-2 hover:bg-gray-50 transition"
+                          >
+                            <Download size={12} />
+                            Brochure
+                          </a>
+                        )}
+                        <Link
+                          href={`/${v.slug}`}
+                          className="flex-1 text-center text-[11px] sm:text-xs font-bold text-[#9E2A31] border border-[#9E2A31] rounded-full py-1.5 sm:py-2 hover:bg-[#9E2A31]/5 transition"
+                        >
+                          View Details
+                        </Link>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                <tr className="bg-gray-50">
+                  <td className="sticky left-0 z-10 bg-gray-50 p-2.5 sm:p-4 text-[11px] sm:text-sm font-semibold text-gray-500 uppercase tracking-wide border-r border-gray-100">
+                    Category
                   </td>
                   {selected.map((v) => (
-                    <td key={v.slug} className="p-4 text-sm text-gray-700">
-                      {v.values?.[row.key] || <span className="text-gray-300">—</span>}
+                    <td key={v.slug} className="p-2.5 sm:p-4 text-xs sm:text-sm text-gray-700">
+                      {v.category === 'Electric' ? 'Electric' : v.type || 'LCV'}
                     </td>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+                {SPEC_ROWS.map((row, i) => (
+                  <tr key={row.key} className={i % 2 === 0 ? '' : 'bg-gray-50'}>
+                    <td
+                      className={`sticky left-0 z-10 p-2.5 sm:p-4 text-[11px] sm:text-sm font-semibold text-gray-500 uppercase tracking-wide border-r border-gray-100 ${
+                        i % 2 === 0 ? 'bg-white' : 'bg-gray-50'
+                      }`}
+                    >
+                      {row.label}
+                    </td>
+                    {selected.map((v) => (
+                      <td key={v.slug} className="p-2.5 sm:p-4 text-xs sm:text-sm text-gray-700">
+                        {v.values?.[row.key] || <span className="text-gray-300">—</span>}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         !pickerOpen && (
@@ -221,6 +264,17 @@ export default function CompareClient({ allVehicles, initialSelectedSlugs }) {
           </div>
         )
       )}
+
+      <Modal open={Boolean(bookingVehicle)} onClose={() => setBookingVehicle(null)} className="max-w-lg">
+        {bookingVehicle && (
+          <VehicleForm
+            title={`Get On Road Price of ${bookingVehicle.title}`}
+            image={bookingVehicle.image}
+            vehicleName={bookingVehicle.title}
+            compact
+          />
+        )}
+      </Modal>
     </div>
   );
 }

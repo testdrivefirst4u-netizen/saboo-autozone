@@ -3,11 +3,37 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Menu, X, Zap } from 'lucide-react';
+import {
+  ChevronDown,
+  Menu,
+  X,
+  Zap,
+  Home,
+  Truck,
+  Scale,
+  Wrench,
+  MapPin,
+  Info,
+  Award,
+  Phone,
+} from 'lucide-react';
 import { FaCaretRight } from 'react-icons/fa';
+import { Swiper, SwiperSlide } from 'swiper/react';
 import { Skeleton } from './Skeleton';
 
+import 'swiper/css';
+
 const BRAND = '#9E2A31';
+
+const NAV_ICONS = {
+  Home,
+  Vehicles: Truck,
+  Compare: Scale,
+  Services: Wrench,
+  Outlets: MapPin,
+  About: Info,
+  Awards: Award,
+};
 
 // 'dost-xl-cng' and 'dostplusXL-on-road-price-in-hyderabad' are duplicate
 // entries for the same vehicle (same title/image) — only show the one whose
@@ -19,6 +45,7 @@ export default function Navbar() {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [dropdownTimeout, setDropdownTimeout] = useState(null);
   const [selectedTab, setSelectedTab] = useState(0);
+  const [mobileVehicleTab, setMobileVehicleTab] = useState(0);
   const [mobileDropdown, setMobileDropdown] = useState(null);
   const [lcvModels, setLcvModels] = useState([]);
   const [electricModels, setElectricModels] = useState([]);
@@ -31,6 +58,13 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -181,8 +215,12 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <button className='md:hidden' onClick={() => setIsOpen(!isOpen)}>
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
+          className='md:hidden w-10 h-10 rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-100 active:scale-95 transition'
+        >
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
@@ -277,71 +315,209 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* MOBILE MENU */}
-      {isOpen && (
-        <div className='md:hidden border-t bg-white'>
+      {/* MOBILE MENU — slide-in drawer with backdrop */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsOpen(false)}
+              className='md:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40'
+            />
 
-          {navItems.map((item) => (
-            <div key={item.name} className='border-b'>
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+              className='md:hidden fixed top-0 right-0 h-dvh w-[85%] max-w-sm bg-white z-50 shadow-2xl flex flex-col'
+            >
+              {/* Header */}
+              <div className='flex items-center justify-between p-4 border-b border-gray-100 shrink-0'>
+                <Image src='/img/logo.webp' alt='Logo' width={130} height={34} className='h-8 w-auto' />
+                <button
+                  onClick={() => setIsOpen(false)}
+                  aria-label='Close menu'
+                  className='w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition'
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-              <button
-                onClick={() => toggleMobileDropdown(item.name)}
-                className='flex justify-between items-center w-full px-4 py-3 font-medium'
-              >
-                {item.name}
-                {item.dropdown && <ChevronDown size={18} />}
-              </button>
+              {/* Scrollable nav */}
+              <div className='flex-1 overflow-y-auto px-3 py-3'>
+                {navItems.map((item) => {
+                  const Icon = NAV_ICONS[item.name];
+                  const isExpandable = Boolean(item.dropdown);
+                  const isExpanded = mobileDropdown === item.name;
 
-              {/* Services / Outlets */}
-              {mobileDropdown === item.name &&
-                Array.isArray(item.dropdown) && (
-                  <div className='bg-gray-50'>
-                    {item.dropdown.map((subItem) => (
-                      <Link
-                        key={subItem.name}
-                        href={subItem.href}
-                        className='block px-6 py-2 text-sm hover:text-[#9E2A31]'
+                  return (
+                    <div key={item.name} className='mb-1'>
+                      <div
+                        className={`flex items-center rounded-xl transition-colors ${
+                          isExpanded ? 'bg-[#9E2A31]/5' : ''
+                        }`}
                       >
-                        {subItem.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                        <Link
+                          href={item.href}
+                          onClick={() => !isExpandable && setIsOpen(false)}
+                          className='flex-1 flex items-center gap-3 px-3 py-3 text-gray-700 font-medium hover:text-[#9E2A31] transition-colors'
+                        >
+                          {Icon && <Icon size={18} className='text-gray-400 shrink-0' />}
+                          {item.name}
+                        </Link>
+                        {isExpandable && (
+                          <button
+                            onClick={() => toggleMobileDropdown(item.name)}
+                            aria-label={`Toggle ${item.name}`}
+                            className='p-3 shrink-0'
+                          >
+                            <ChevronDown
+                              size={18}
+                              className={`transition-transform duration-200 ${
+                                isExpanded ? 'rotate-180 text-[#9E2A31]' : 'text-gray-400'
+                              }`}
+                            />
+                          </button>
+                        )}
+                      </div>
 
-              {/* Vehicles */}
-              {mobileDropdown === item.name && item.dropdown === 'vehicles' && (
-                <div className='grid grid-cols-2 gap-4 p-4 bg-gray-50'>
-                  {vehicleTabs.flatMap((tab) =>
-                    tab.models.map((vehicle, i) => (
-                      <Link key={i} href={vehicle.link}>
-                        <div className='border border-gray-200 rounded-xl overflow-hidden bg-white text-center'>
-                          <Image
-                            src={vehicle.thumbnail}
-                            alt={vehicle.subName}
-                            width={120}
-                            height={80}
-                            className='h-16 mx-auto object-contain py-2'
-                          />
-                          <p className='text-xs font-semibold px-2 pb-2 border-t border-gray-100 pt-1.5'>
-                            {vehicle.subName}
-                          </p>
-                        </div>
-                      </Link>
-                    ))
-                  )}
-                  {vehicleTabs.every((tab) => tab.models.length === 0) && (
-                    <p className='col-span-2 text-center text-sm text-gray-400 py-6'>
-                      No vehicles to show.
-                    </p>
-                  )}
-                </div>
-              )}
+                      <AnimatePresence initial={false}>
+                        {isExpanded && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className='overflow-hidden'
+                          >
+                            {/* Services / Outlets */}
+                            {Array.isArray(item.dropdown) && (
+                              <div className='pl-11 pr-3 pb-2 space-y-0.5'>
+                                {item.dropdown.map((subItem) => (
+                                  <Link
+                                    key={subItem.name}
+                                    href={subItem.href}
+                                    onClick={() => setIsOpen(false)}
+                                    className='block px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-gray-50 hover:text-[#9E2A31] transition-colors'
+                                  >
+                                    {subItem.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
 
-            </div>
-          ))}
+                            {/* Vehicles */}
+                            {item.dropdown === 'vehicles' && (
+                              <div className='px-3 pb-3'>
+                                {/* LCV / Electric tabs */}
+                                <div className='flex gap-2 mb-3'>
+                                  {vehicleTabs.map((tab, index) => (
+                                    <button
+                                      key={tab.name}
+                                      type='button'
+                                      onClick={() => setMobileVehicleTab(index)}
+                                      className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
+                                        mobileVehicleTab === index
+                                          ? 'text-white shadow-md'
+                                          : 'bg-gray-50 text-gray-600 border border-gray-200'
+                                      }`}
+                                      style={
+                                        mobileVehicleTab === index
+                                          ? { backgroundColor: BRAND }
+                                          : undefined
+                                      }
+                                    >
+                                      {tab.name === 'Electric' && <Zap size={14} />}
+                                      {tab.name}
+                                    </button>
+                                  ))}
+                                </div>
 
-        </div>
-      )}
+                                {/* Swipeable vehicle cards for the active tab */}
+                                {vehicleTabs[mobileVehicleTab].models.length > 0 ? (
+                                  <Swiper slidesPerView={2.3} spaceBetween={10} className='!pb-1'>
+                                    {vehicleTabs[mobileVehicleTab].models.map((vehicle, i) => (
+                                      <SwiperSlide key={i}>
+                                        <Link
+                                          href={vehicle.link}
+                                          onClick={() => setIsOpen(false)}
+                                          className='group'
+                                        >
+                                          <div className='rounded-2xl border border-gray-100 bg-white overflow-hidden shadow-sm'>
+                                            <div className='relative h-20 bg-gray-50'>
+                                              <Image
+                                                src={vehicle.thumbnail}
+                                                alt={vehicle.subName}
+                                                fill
+                                                sizes='140px'
+                                                className='object-contain p-2'
+                                              />
+                                            </div>
+                                            <div className='px-2.5 py-2 border-t border-gray-100'>
+                                              <p className='text-xs font-semibold text-gray-800 truncate'>
+                                                {vehicle.subName}
+                                              </p>
+                                            </div>
+                                          </div>
+                                        </Link>
+                                      </SwiperSlide>
+                                    ))}
+                                  </Swiper>
+                                ) : mobileVehicleTab === 0 && lcvLoading ? (
+                                  <div className='flex gap-3'>
+                                    {[...Array(3)].map((_, i) => (
+                                      <div
+                                        key={i}
+                                        className='flex-1 rounded-2xl border border-gray-100 overflow-hidden'
+                                      >
+                                        <Skeleton className='h-20 rounded-none' />
+                                        <div className='p-2'>
+                                          <Skeleton className='h-3 w-3/4' />
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : mobileVehicleTab === 0 ? (
+                                  <p className='text-center text-sm text-gray-400 py-6'>
+                                    No vehicles available right now.
+                                  </p>
+                                ) : (
+                                  <div className='flex flex-col items-center text-center py-6'>
+                                    <Zap size={24} className='mb-2 text-gray-300' />
+                                    <p className='text-sm font-semibold text-gray-500'>
+                                      Electric vehicles coming soon
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Sticky call CTA */}
+              <div className='shrink-0 border-t border-gray-100 p-4'>
+                <a
+                  href='tel:+919100255555'
+                  className='flex items-center justify-center gap-2 w-full py-3 rounded-xl text-white font-semibold shadow-sm hover:opacity-90 transition'
+                  style={{ backgroundColor: BRAND }}
+                >
+                  <Phone size={16} />
+                  Call 91002 55555
+                </a>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

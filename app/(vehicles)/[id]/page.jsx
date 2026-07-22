@@ -126,6 +126,17 @@ export default async function VehiclePage({ params }) {
         breadcrumbTitle={vehicle.breadcrumb}
       />
       <div className='max-w-6xl mx-auto px-4 my-5'>
+        <VehicleIntroCard
+          image={vehicle.image}
+          altText={vehicle.alt}
+          modelName={vehicle.title}
+          price={vehicle.price}
+          variants={vehicle.variants}
+          brochureLink={vehicle.brochure}
+          description={vehicle.desc}
+          colors={vehicle.colors}
+          colorImages={vehicle.colorImages}
+        />
         <VehicleHighlights
           title={`Ashok Leyland ${vehicle.title} Highlights`}
           subtitle="A quick look at what makes it stand out."
@@ -147,6 +158,7 @@ export default async function VehiclePage({ params }) {
             subtitle="Check out all the new variants and their key features"
             vehicleImage={vehicle.image}
             vehicleColor={vehicle.colors?.[0]?.name}
+            variants={vehicle.variants}
             specs={vehicle.specsData}
           />
         </div>
