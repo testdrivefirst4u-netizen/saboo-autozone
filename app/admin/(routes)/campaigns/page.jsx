@@ -17,7 +17,17 @@ import {
   Eye,
   Code2,
   Mail,
+  Upload,
+  UserPlus,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
+
+const SOURCE_OPTIONS = [
+  { value: 'leads', label: 'Lead Emails' },
+  { value: 'uploaded', label: 'Uploaded List' },
+  { value: 'both', label: 'Both Combined' },
+];
 
 const inputClass =
   'w-full border border-gray-300 rounded-lg px-3 py-2 mt-1 focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white';
@@ -47,6 +57,16 @@ export default function AdminCampaignsPage() {
 
   const [testEmail, setTestEmail] = useState('');
   const [sendingTest, setSendingTest] = useState(false);
+
+  const [recipientSource, setRecipientSource] = useState('leads');
+
+  const [subscribers, setSubscribers] = useState([]);
+  const [subscriberCount, setSubscriberCount] = useState(0);
+  const [subscribersLoading, setSubscribersLoading] = useState(true);
+  const [showSubscriberList, setShowSubscriberList] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [newSubscriberEmail, setNewSubscriberEmail] = useState('');
+  const [addingSubscriber, setAddingSubscriber] = useState(false);
 
   const fetchTemplates = () => {
     setTemplatesLoading(true);
@@ -136,13 +156,110 @@ export default function AdminCampaignsPage() {
     }
   };
 
-  const fetchRecipientCount = () => {
+  const fetchRecipientCount = (source = recipientSource) => {
     setCountLoading(true);
-    fetch('/api/campaigns/recipients')
+    fetch(`/api/campaigns/recipients?source=${source}`)
       .then((res) => res.json())
       .then((data) => setRecipientCount(data.count ?? 0))
       .catch(() => setRecipientCount(null))
       .finally(() => setCountLoading(false));
+  };
+
+  const fetchSubscribers = () => {
+    setSubscribersLoading(true);
+    fetch('/api/subscribers')
+      .then((res) => res.json())
+      .then((data) => {
+        setSubscribers(data.data || []);
+        setSubscriberCount(data.count ?? 0);
+      })
+      .catch(() => {})
+      .finally(() => setSubscribersLoading(false));
+  };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-selecting the same file later
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append('file', file);
+      const res = await fetch('/api/subscribers/upload', { method: 'POST', body });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast.success(
+          `Found ${data.found} email${data.found === 1 ? '' : 's'} — added ${data.added} new (${data.duplicates} already in the list)`
+        );
+        fetchSubscribers();
+        if (recipientSource !== 'leads') fetchRecipientCount();
+      } else {
+        toast.error(data.error || 'Upload failed');
+      }
+    } catch {
+      toast.error('Network error. Please try again.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const addSubscriberManually = async () => {
+    if (!newSubscriberEmail.trim()) {
+      toast.error('Enter an email address');
+      return;
+    }
+    setAddingSubscriber(true);
+    try {
+      const res = await fetch('/api/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newSubscriberEmail }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast.success('Added to the list');
+        setNewSubscriberEmail('');
+        fetchSubscribers();
+        if (recipientSource !== 'leads') fetchRecipientCount();
+      } else {
+        toast.error(data.error || 'Failed to add email');
+      }
+    } catch {
+      toast.error('Network error. Please try again.');
+    } finally {
+      setAddingSubscriber(false);
+    }
+  };
+
+  const deleteSubscriber = async (id) => {
+    try {
+      const res = await fetch(`/api/subscribers/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        fetchSubscribers();
+        if (recipientSource !== 'leads') fetchRecipientCount();
+      } else {
+        toast.error('Failed to remove email');
+      }
+    } catch {
+      toast.error('Network error. Please try again.');
+    }
+  };
+
+  const clearAllSubscribers = async () => {
+    if (!confirm(`Remove all ${subscriberCount} emails from the uploaded list? This can't be undone.`)) return;
+    try {
+      const res = await fetch('/api/subscribers/clear', { method: 'DELETE' });
+      if (res.ok) {
+        toast.success('List cleared');
+        fetchSubscribers();
+        if (recipientSource !== 'leads') fetchRecipientCount();
+      } else {
+        toast.error('Failed to clear list');
+      }
+    } catch {
+      toast.error('Network error. Please try again.');
+    }
   };
 
   const fetchHistory = () => {
@@ -155,10 +272,16 @@ export default function AdminCampaignsPage() {
   };
 
   useEffect(() => {
-    fetchRecipientCount();
     fetchHistory();
     fetchTemplates();
+    fetchSubscribers();
   }, []);
+
+  // Refetch the recipient count whenever the chosen source changes
+  // (this also covers the initial mount, since it runs immediately too).
+  useEffect(() => {
+    fetchRecipientCount(recipientSource);
+  }, [recipientSource]);
 
   // Poll while a campaign is still sending, so counts update live.
   useEffect(() => {
@@ -180,7 +303,7 @@ export default function AdminCampaignsPage() {
       const res = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, source: recipientSource }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -257,6 +380,116 @@ export default function AdminCampaignsPage() {
         )}
       </div>
 
+      <div className='bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-8'>
+        <div className='flex items-center justify-between'>
+          <div className='flex items-center gap-2'>
+            <Users size={16} className='text-indigo-600' />
+            <h2 className='font-semibold text-gray-900'>Uploaded Email List</h2>
+            <span className='text-xs font-medium text-gray-400'>
+              {subscribersLoading ? '...' : `${subscriberCount} email${subscriberCount === 1 ? '' : 's'}`}
+            </span>
+          </div>
+          {subscriberCount > 0 && (
+            <button
+              type='button'
+              onClick={() => setShowSubscriberList((s) => !s)}
+              className='inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-700'
+            >
+              {showSubscriberList ? 'Hide list' : 'View list'}
+              {showSubscriberList ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            </button>
+          )}
+        </div>
+        <p className='text-xs text-gray-400 mt-1 mb-4'>
+          Bulk-upload an .xlsx/.xls/.csv file of email addresses, or add one at a time — this list is
+          separate from your lead forms and can be targeted on its own or combined ("Both Combined" above).
+        </p>
+
+        <div className='flex flex-wrap items-center gap-2'>
+          <label
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border cursor-pointer transition ${
+              uploading
+                ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+            }`}
+          >
+            {uploading ? <Loader2 size={14} className='animate-spin' /> : <Upload size={14} />}
+            {uploading ? 'Uploading...' : 'Upload Excel/CSV'}
+            <input
+              type='file'
+              accept='.xlsx,.xls,.csv'
+              className='hidden'
+              disabled={uploading}
+              onChange={handleFileUpload}
+            />
+          </label>
+
+          <div className='flex items-center gap-2'>
+            <input
+              type='email'
+              className={inputClass + ' mt-0 w-56'}
+              placeholder='Add one email...'
+              value={newSubscriberEmail}
+              onChange={(e) => setNewSubscriberEmail(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubscriberManually())}
+            />
+            <button
+              type='button'
+              onClick={addSubscriberManually}
+              disabled={addingSubscriber}
+              className='inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-gray-800 text-white hover:bg-gray-900 disabled:opacity-50 shrink-0'
+            >
+              {addingSubscriber ? <Loader2 size={14} className='animate-spin' /> : <UserPlus size={14} />}
+              Add
+            </button>
+          </div>
+
+          {subscriberCount > 0 && (
+            <button
+              type='button'
+              onClick={clearAllSubscribers}
+              className='ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-700'
+            >
+              <Trash2 size={13} /> Clear all
+            </button>
+          )}
+        </div>
+
+        {showSubscriberList && (
+          <div className='mt-4 border border-gray-100 rounded-lg max-h-64 overflow-y-auto'>
+            {subscribers.length === 0 ? (
+              <p className='text-sm text-gray-400 text-center py-6'>No emails yet.</p>
+            ) : (
+              <table className='w-full text-sm'>
+                <tbody className='divide-y divide-gray-100'>
+                  {subscribers.map((s) => (
+                    <tr key={s._id} className='hover:bg-gray-50'>
+                      <td className='px-3 py-2 text-gray-700'>{s.email}</td>
+                      <td className='px-3 py-2 text-gray-400 text-xs w-20'>{s.source}</td>
+                      <td className='px-3 py-2 text-right w-10'>
+                        <button
+                          type='button'
+                          onClick={() => deleteSubscriber(s._id)}
+                          className='text-gray-300 hover:text-red-500'
+                          aria-label={`Remove ${s.email}`}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {subscriberCount > subscribers.length && (
+              <p className='text-xs text-gray-400 text-center py-2 border-t border-gray-100'>
+                Showing first {subscribers.length} of {subscriberCount}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
       <form onSubmit={submit} className='bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-8'>
         <div className='flex items-center gap-2 mb-5 text-sm font-medium text-gray-600'>
           <Users size={16} className='text-indigo-600' />
@@ -267,17 +500,34 @@ export default function AdminCampaignsPage() {
           ) : (
             <span>
               Will send to <strong className='text-gray-900'>{recipientCount ?? 0}</strong> unique
-              lead email{recipientCount === 1 ? '' : 's'}
+              email{recipientCount === 1 ? '' : 's'}
             </span>
           )}
           <button
             type='button'
-            onClick={fetchRecipientCount}
+            onClick={() => fetchRecipientCount()}
             className='text-gray-400 hover:text-gray-600 transition'
             aria-label='Refresh recipient count'
           >
             <RefreshCw size={13} />
           </button>
+        </div>
+
+        <div className='flex gap-2 mb-5'>
+          {SOURCE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type='button'
+              onClick={() => setRecipientSource(opt.value)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                recipientSource === opt.value
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
 
         <div className='space-y-4'>
@@ -457,6 +707,7 @@ export default function AdminCampaignsPage() {
               <thead className='bg-gray-50 text-gray-500 uppercase text-xs'>
                 <tr>
                   <th className='text-left px-4 py-3'>Subject</th>
+                  <th className='text-left px-4 py-3'>Source</th>
                   <th className='text-left px-4 py-3'>Sent / Failed</th>
                   <th className='text-left px-4 py-3'>Status</th>
                   <th className='text-left px-4 py-3'>Date</th>
@@ -470,6 +721,9 @@ export default function AdminCampaignsPage() {
                     <tr key={c._id} className='hover:bg-gray-50'>
                       <td className='px-4 py-3 font-medium text-gray-800 max-w-[240px] truncate'>
                         {c.subject}
+                      </td>
+                      <td className='px-4 py-3 text-gray-500 capitalize'>
+                        {SOURCE_OPTIONS.find((o) => o.value === c.source)?.label || c.source || 'Leads'}
                       </td>
                       <td className='px-4 py-3 text-gray-500'>
                         {c.sentCount} / {c.recipientCount}

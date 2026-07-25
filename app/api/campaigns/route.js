@@ -2,7 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { ConnectDB } from '../../../lib/config/db';
 import EmailCampaign from '../../../lib/models/emailCampaign';
 import { isAuthenticated } from '../../../lib/auth';
-import { getAllLeadEmails } from '../../../lib/getLeadEmails';
+import { resolveCampaignRecipients } from '../../../lib/resolveCampaignRecipients';
 import { sendCampaignBatch } from '../../../lib/sendCampaignEmail';
 
 // GET - admin only: campaign history, most recent first.
@@ -31,22 +31,24 @@ export async function POST(req) {
 
   try {
     await ConnectDB();
-    const { subject, message, isHtml } = await req.json();
+    const { subject, message, isHtml, source } = await req.json();
 
     if (!subject?.trim() || !message?.trim()) {
       return NextResponse.json({ error: 'Subject and message are required' }, { status: 400 });
     }
 
-    const recipients = await getAllLeadEmails();
+    const recipientSource = ['leads', 'uploaded', 'both'].includes(source) ? source : 'leads';
+    const recipients = await resolveCampaignRecipients(recipientSource);
 
     if (recipients.length === 0) {
-      return NextResponse.json({ error: 'No lead emails found to send to' }, { status: 400 });
+      return NextResponse.json({ error: 'No emails found to send to' }, { status: 400 });
     }
 
     const campaign = await EmailCampaign.create({
       subject: subject.trim(),
       message: isHtml ? message : message.trim(),
       isHtml: !!isHtml,
+      source: recipientSource,
       recipientCount: recipients.length,
       status: 'sending',
     });
