@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 import {
   Users,
   Phone,
@@ -9,6 +10,8 @@ import {
   Wrench,
   Car,
   Truck,
+  Mail,
+  Loader2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -42,6 +45,24 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+
+  const sendTestEmail = async () => {
+    setSendingTest(true);
+    try {
+      const res = await fetch('/api/test-email', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast.success(`Test email sent to ${data.sentTo}`);
+      } else {
+        toast.error(data.error || 'Failed to send test email');
+      }
+    } catch {
+      toast.error('Network error sending test email');
+    } finally {
+      setSendingTest(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/admin/dashboard-stats')
@@ -92,9 +113,19 @@ export default function Dashboard() {
 
   return (
     <div className='p-6 space-y-8'>
-      <div>
-        <h1 className='text-3xl font-extrabold text-gray-900'>Dashboard</h1>
-        <p className='text-gray-500 mt-1'>An overview of leads across every channel.</p>
+      <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+        <div>
+          <h1 className='text-3xl font-extrabold text-gray-900'>Dashboard</h1>
+          <p className='text-gray-500 mt-1'>An overview of leads across every channel.</p>
+        </div>
+        <button
+          onClick={sendTestEmail}
+          disabled={sendingTest}
+          className='inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2.5 rounded-lg font-semibold text-sm hover:border-gray-300 hover:bg-gray-50 disabled:opacity-50 transition shrink-0'
+        >
+          {sendingTest ? <Loader2 size={16} className='animate-spin' /> : <Mail size={16} />}
+          {sendingTest ? 'Sending...' : 'Send Test Lead Email'}
+        </button>
       </div>
 
       {/* Hero stats */}

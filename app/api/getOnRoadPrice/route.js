@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ConnectDB } from '../../../lib/config/db';
 import Vehicle from '../../../lib/models/getOnRoadPrice';
 import { isAuthenticated } from '../../../lib/auth';
+import { sendLeadNotification } from '../../../lib/sendLeadEmail';
 
 export async function POST(req) {
   try {
@@ -21,6 +22,18 @@ export async function POST(req) {
       outlet,
       enquiry: enquiry || 'Book Now',
     });
+
+    await sendLeadNotification({
+      leadType: enquiry || 'Book Now',
+      fields: {
+        Name: name,
+        Email: email,
+        Phone: number,
+        Vehicle: vehicle,
+        Outlet: outlet,
+      },
+    });
+
     return NextResponse.json(
       { success: true, data: newEntry },
       { status: 201 }

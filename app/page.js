@@ -6,6 +6,7 @@ import BlogSection from './components/BlogSection.jsx';
 import Testimonials from './components/Testimonials.jsx';
 import Offerings from './components/Offerings.jsx';
 import CoreValues from './components/CoreValues'
+import HomePromoPopup from './components/HomePromoPopup.jsx';
 import { getAllBanners } from '../lib/getBanners';
 
 // Banners are managed from /admin/banners; revalidate periodically so
@@ -52,6 +53,7 @@ export default async function Home() {
 
   return (
     <main>
+      <HomePromoPopup />
       <Hero banners={banners} />
       <RequestCallback />
       <CardSlider />

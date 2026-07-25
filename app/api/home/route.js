@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ConnectDB } from "../../../lib/config/db";
 import Home from "../../../lib/models/home";
 import { isAuthenticated } from "../../../lib/auth";
+import { sendLeadNotification } from "../../../lib/sendLeadEmail";
 
 // ✅ POST - Add New Contact
 export async function POST(req) {
@@ -17,6 +18,11 @@ export async function POST(req) {
     }
 
     const newEntry = await Home.create({ name, email, number });
+
+    await sendLeadNotification({
+      leadType: 'Request a Call Back',
+      fields: { Name: name, Email: email, Phone: number },
+    });
 
     return NextResponse.json(
       { success: true, data: newEntry },

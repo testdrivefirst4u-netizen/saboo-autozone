@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import Finance from '../../../lib/models/finance';
 import { ConnectDB } from '../../../lib/config/db';
 import { isAuthenticated } from '../../../lib/auth';
+import { sendLeadNotification } from '../../../lib/sendLeadEmail';
 
 // GET all finance entries
 export async function GET(req) {
@@ -81,6 +82,21 @@ export async function POST(req) {
       amount,
       duration,
     });
+
+    await sendLeadNotification({
+      leadType: 'Finance',
+      fields: {
+        Name: name,
+        Email: email,
+        Phone: number,
+        Model: model,
+        Outlet: outlet,
+        Amount: amount,
+        Duration: duration,
+        Message: message,
+      },
+    });
+
     return NextResponse.json(
       { success: true, data: newFinance },
       { status: 201 }

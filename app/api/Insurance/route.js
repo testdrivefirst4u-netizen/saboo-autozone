@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ConnectDB } from '../../../lib/config/db';
 import Insurance from '../../../lib/models/Insurance';
 import { isAuthenticated } from '../../../lib/auth';
+import { sendLeadNotification } from '../../../lib/sendLeadEmail';
 
 export async function POST(req) {
   try {
@@ -40,6 +41,20 @@ export async function POST(req) {
       phone: Number(phone), // ensure number type
       Claim,
     });
+
+    await sendLeadNotification({
+      leadType: 'Insurance',
+      fields: {
+        Name: name,
+        Email: email,
+        Phone: phone,
+        Model: model,
+        'Registration No.': Registration_Number,
+        'Insurance Company': Insurance_Company,
+        Claim,
+      },
+    });
+
     return NextResponse.json(
       { success: true, data: newEntry },
       { status: 201 }

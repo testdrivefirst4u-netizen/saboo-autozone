@@ -18,6 +18,7 @@ import {
   GalleryHorizontalEnd,
   ShieldCheck,
   Users,
+  Mail,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 
@@ -38,6 +39,10 @@ const ADMIN_ONLY_GROUPS = [
       { name: 'Blogs', icon: Newspaper, path: '/admin/blogs' },
       { name: 'Popup', icon: Bell, path: '/admin/popup' },
     ],
+  },
+  {
+    label: 'Marketing',
+    items: [{ name: 'Campaigns', icon: Mail, path: '/admin/campaigns' }],
   },
 ];
 

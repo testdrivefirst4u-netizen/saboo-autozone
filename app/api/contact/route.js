@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ConnectDB } from "../../../lib/config/db";
 import Home from "../../../lib/models/home";
 import { isAuthenticated } from "../../../lib/auth";
+import { sendLeadNotification } from "../../../lib/sendLeadEmail";
 
 // GET - Fetch Contacts (with pagination and date filtering)
 export async function GET(req) {
@@ -77,6 +78,11 @@ export async function POST(req) {
     }
 
     const newEntry = await Home.create({ name, email, number });
+
+    await sendLeadNotification({
+      leadType: 'Contact',
+      fields: { Name: name, Email: email, Phone: number },
+    });
 
     return NextResponse.json(
       { success: true, data: newEntry },

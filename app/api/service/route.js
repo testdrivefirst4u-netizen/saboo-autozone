@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ConnectDB } from '../../../lib/config/db';
 import Service from '../../../lib/models/service';
 import { isAuthenticated } from '../../../lib/auth';
+import { sendLeadNotification } from '../../../lib/sendLeadEmail';
 
 // CREATE SERVICE ENTRY
 export async function POST(req) {
@@ -23,6 +24,18 @@ export async function POST(req) {
       vehicle,
       outlet,
       pick_up,
+    });
+
+    await sendLeadNotification({
+      leadType: 'Service Booking',
+      fields: {
+        Name: name,
+        Email: email,
+        Phone: number,
+        Vehicle: vehicle,
+        Outlet: outlet,
+        'Pick Up': pick_up,
+      },
     });
 
     return NextResponse.json(
