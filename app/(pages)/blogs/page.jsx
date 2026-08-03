@@ -4,6 +4,11 @@ import { IoIosHome } from 'react-icons/io';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { getAllBlogs } from '../../../lib/getBlogs';
 
+// Blog content only changes via the admin CMS, which already calls
+// revalidatePath('/blogs') on save/delete — this time-based window is
+// just a safety net. Without it, every visit re-fetched every post.
+export const revalidate = 3600;
+
 export const metadata = {
   title: 'Blog | Saboo AutoZone — Ashok Leyland Dealer in Hyderabad',
   description:

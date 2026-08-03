@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
   Loader2,
@@ -21,6 +21,8 @@ import {
   UserPlus,
   ChevronDown,
   ChevronUp,
+  Ban,
+  StopCircle,
 } from 'lucide-react';
 
 const SOURCE_OPTIONS = [
@@ -36,7 +38,13 @@ const STATUS_META = {
   sending: { label: 'Sending', icon: Clock, className: 'bg-amber-50 text-amber-700' },
   completed: { label: 'Completed', icon: CheckCircle2, className: 'bg-green-50 text-green-700' },
   failed: { label: 'Failed', icon: XCircle, className: 'bg-red-50 text-red-700' },
+  cancelled: { label: 'Cancelled', icon: Ban, className: 'bg-gray-100 text-gray-600' },
 };
+
+// Gap between batch requests, on top of the server-side per-email
+// throttle inside each batch — just extra breathing room for the SMTP
+// provider between chunks.
+const BATCH_GAP_MS = 400;
 
 export default function AdminCampaignsPage() {
   const [form, setForm] = useState({ subject: '', message: '', isHtml: false });
@@ -47,6 +55,8 @@ export default function AdminCampaignsPage() {
   const [confirming, setConfirming] = useState(false);
   const [campaigns, setCampaigns] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const drivingRef = useRef(new Set()); // campaign ids this tab is actively batch-sending
+  const [cancellingId, setCancellingId] = useState(null);
 
   const [templates, setTemplates] = useState([]);
   const [templatesLoading, setTemplatesLoading] = useState(true);
@@ -266,9 +276,66 @@ export default function AdminCampaignsPage() {
     setLoadingHistory(true);
     fetch('/api/campaigns')
       .then((res) => res.json())
-      .then((data) => setCampaigns(data.data || []))
+      .then((data) => {
+        const list = data.data || [];
+        setCampaigns(list);
+        // Resume driving any campaign still marked "sending" that this tab
+        // isn't already pushing along — covers a page reload/reopen mid-send.
+        list.filter((c) => c.status === 'sending').forEach((c) => driveCampaign(c._id));
+      })
       .catch(() => {})
       .finally(() => setLoadingHistory(false));
+  };
+
+  // Repeatedly calls send-batch for a campaign until it's done, failed, or
+  // cancelled. Runs entirely from the browser — the admin needs to keep
+  // this tab open for a large campaign to finish sending.
+  const driveCampaign = async (id) => {
+    if (drivingRef.current.has(id)) return;
+    drivingRef.current.add(id);
+    try {
+      let done = false;
+      while (!done) {
+        let res;
+        try {
+          res = await fetch(`/api/campaigns/${id}/send-batch`, { method: 'POST' });
+        } catch {
+          break; // network hiccup — the next history poll will pick this campaign back up
+        }
+        if (!res.ok) break;
+        const data = await res.json().catch(() => ({}));
+        done = !!data.done;
+        fetchHistory();
+        if (!done) await new Promise((r) => setTimeout(r, BATCH_GAP_MS));
+      }
+    } finally {
+      drivingRef.current.delete(id);
+    }
+  };
+
+  const cancelCampaign = async (id) => {
+    if (
+      !confirm(
+        "Stop this campaign? Anyone who's already received the email keeps it — this only stops any remaining, not-yet-sent recipients from being emailed."
+      )
+    ) {
+      return;
+    }
+    setCancellingId(id);
+    try {
+      const res = await fetch(`/api/campaigns/${id}/cancel`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast.success('Campaign cancelled — no further emails will be sent');
+        fetchHistory();
+      } else {
+        toast.error(data.error || 'Failed to cancel');
+      }
+    } catch {
+      toast.error('Network error. Please try again.');
+    } finally {
+      setCancellingId(null);
+    }
   };
 
   useEffect(() => {
@@ -313,6 +380,7 @@ export default function AdminCampaignsPage() {
         setSelectedTemplateId('');
         setConfirming(false);
         fetchHistory();
+        driveCampaign(data.data._id);
       } else {
         toast.error(data.error || 'Failed to start campaign');
       }
@@ -672,9 +740,10 @@ export default function AdminCampaignsPage() {
 
         {confirming && (
           <div className='mt-4 bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800'>
-            This will email <strong>{recipientCount ?? 0} real customers</strong> — this can&apos;t be
-            undone once sending starts. Click <strong>Confirm &amp; Send</strong> below to proceed, or
-            change any field to cancel.
+            This will email <strong>{recipientCount ?? 0} real customers</strong> — already-sent emails
+            can&apos;t be recalled, though you can stop any remaining ones from Campaign History below.
+            Sending happens in the background while this tab stays open; large lists take a few minutes.
+            Click <strong>Confirm &amp; Send</strong> below to proceed, or change any field to cancel.
           </div>
         )}
 
@@ -711,6 +780,7 @@ export default function AdminCampaignsPage() {
                   <th className='text-left px-4 py-3'>Sent / Failed</th>
                   <th className='text-left px-4 py-3'>Status</th>
                   <th className='text-left px-4 py-3'>Date</th>
+                  <th className='text-left px-4 py-3'></th>
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-100'>
@@ -745,6 +815,23 @@ export default function AdminCampaignsPage() {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
+                      </td>
+                      <td className='px-4 py-3 text-right'>
+                        {c.status === 'sending' && (
+                          <button
+                            type='button'
+                            onClick={() => cancelCampaign(c._id)}
+                            disabled={cancellingId === c._id}
+                            className='inline-flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-700 disabled:opacity-50'
+                          >
+                            {cancellingId === c._id ? (
+                              <Loader2 size={12} className='animate-spin' />
+                            ) : (
+                              <StopCircle size={12} />
+                            )}
+                            Cancel
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );

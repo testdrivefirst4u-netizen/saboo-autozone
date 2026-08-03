@@ -16,7 +16,7 @@ export async function POST(req) {
 
     try {
       await ConnectDB();
-      const user = await User.findOne({ email: String(email).toLowerCase().trim() });
+      const user = await User.findOne({ email: String(email).toLowerCase().trim() }).lean();
       if (user && (await bcrypt.compare(password, user.passwordHash))) {
         session = { id: String(user._id), email: user.email, role: user.role };
       }

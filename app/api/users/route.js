@@ -15,7 +15,7 @@ export async function GET(req) {
 
   try {
     await ConnectDB();
-    const users = await User.find().select('-passwordHash').sort({ createdAt: 1 });
+    const users = await User.find().select('-passwordHash').sort({ createdAt: 1 }).lean();
     return NextResponse.json({ success: true, data: users, currentUserId: session.id });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

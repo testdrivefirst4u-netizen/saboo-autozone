@@ -23,7 +23,7 @@ export async function GET(req) {
       await EmailTemplate.insertMany(missing.map((t) => ({ ...t, isDefault: true })));
     }
 
-    const templates = await EmailTemplate.find().sort({ isDefault: -1, createdAt: 1 });
+    const templates = await EmailTemplate.find().sort({ isDefault: -1, createdAt: 1 }).lean();
     return NextResponse.json({ success: true, data: templates });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

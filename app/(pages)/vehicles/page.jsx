@@ -3,6 +3,11 @@ import VehicleCatalogSections from '../../components/vehicles-components/Vehicle
 import { getAllVehicles } from '../../../lib/getVehicle';
 import { VehiclesMeta } from '../../meta';
 
+// Vehicle content only changes via the admin CMS, which already calls
+// revalidatePath('/vehicles') on save/delete — this time-based window is
+// just a safety net. Without it, every visit re-fetched the full catalog.
+export const revalidate = 3600;
+
 export const metadata = {
   title: VehiclesMeta.Vehicles.title,
   description: VehiclesMeta.Vehicles.description,

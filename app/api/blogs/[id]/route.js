@@ -21,7 +21,7 @@ export async function GET(req, { params }) {
   try {
     await ConnectDB();
     const { id } = await params;
-    const blog = await Blog.findById(id);
+    const blog = await Blog.findById(id).lean();
 
     if (!blog) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
@@ -46,7 +46,7 @@ export async function PUT(req, { params }) {
 
     if (body.slug) {
       const slug = slugify(body.slug);
-      const existing = await Blog.findOne({ slug, _id: { $ne: id } });
+      const existing = await Blog.findOne({ slug, _id: { $ne: id } }).lean();
       if (existing) {
         return NextResponse.json(
           { error: `A blog post with the slug "${slug}" already exists` },

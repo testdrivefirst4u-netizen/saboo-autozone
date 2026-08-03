@@ -22,6 +22,12 @@ import VehicleSpecsStrip from '../../components/vehicles-components/VehicleSpecs
 import VehicleDealerStats from '../../components/vehicles-components/VehicleDealerStats';
 import VehicleUseCases from '../../components/vehicles-components/VehicleUseCases';
 
+// Vehicle content only changes via the admin CMS, which already calls
+// revalidatePath() on save/delete — this time-based window is just a
+// safety net. Without it the page had no cache config at all, so every
+// visit re-ran the Mongoose lookup and re-rendered from scratch.
+export const revalidate = 3600;
+
 // ✅ Dynamic metadata
 export async function generateMetadata({ params }) {
   const { id } = await params;

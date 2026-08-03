@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import axios from 'axios';
 import {
   RefreshCw,
   Download,
@@ -47,15 +46,27 @@ export default function DataTable({
     }
   };
 
+  // fetch() doesn't reject on non-2xx responses the way axios does, so this
+  // replicates the { response: { status } } shape handleAuthError expects.
+  const fetchJson = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) {
+      const error = new Error(`Request failed with status ${res.status}`);
+      error.response = { status: res.status };
+      throw error;
+    }
+    return res.json();
+  };
+
   /** Normal fetch */
   const fetchData = async (pageNum = 1, limit = pageSize) => {
     try {
       setLoading(true);
       setError(false);
 
-      const res = await axios.get(`${apiUrl}?page=${pageNum}&limit=${limit}`);
+      const json = await fetchJson(`${apiUrl}?page=${pageNum}&limit=${limit}`);
 
-      const newData = res.data.data || [];
+      const newData = json.data || [];
       setData(newData);
       setHasMore(newData.length === limit);
     } catch (err) {
@@ -73,9 +84,10 @@ export default function DataTable({
       setLoading(true);
       setError(false);
 
-      const res = await axios.get(apiUrl, { params: { startDate, endDate } });
+      const params = new URLSearchParams({ startDate, endDate });
+      const json = await fetchJson(`${apiUrl}?${params}`);
 
-      const filteredData = res.data.data || [];
+      const filteredData = json.data || [];
       setData(filteredData);
       setHasMore(false); // filters usually don't paginate
     } catch (err) {

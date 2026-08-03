@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'react-hot-toast';
+import { toast } from 'react-toastify';
 import Sidebar from '../components/admincomponents/Sidebar';
 import { Bell, LogOut, User } from 'lucide-react';
 

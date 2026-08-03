@@ -3,6 +3,13 @@ import { IoIosHome } from 'react-icons/io';
 import { getAllVehicles } from '../../../lib/getVehicle';
 import CompareClient from '../../components/vehicles-components/CompareClient';
 
+// Vehicle content only changes via the admin CMS, which already calls
+// revalidatePath('/vehicles') on save/delete — this time-based window is
+// just a safety net. Each distinct ?vehicles= combination gets its own
+// cache entry, so repeat visits to the same comparison (shared links,
+// back button) skip the DB round-trip entirely.
+export const revalidate = 3600;
+
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams;
   const slugs = (sp.vehicles || '').split(',').filter(Boolean);

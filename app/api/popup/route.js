@@ -8,9 +8,9 @@ import { isAuthenticated } from '../../../lib/auth';
 export async function GET() {
   try {
     await ConnectDB();
-    let settings = await PopupSettings.findOne();
+    let settings = await PopupSettings.findOne().lean();
     if (!settings) {
-      settings = await PopupSettings.create({});
+      settings = (await PopupSettings.create({})).toObject();
     }
     return NextResponse.json({ success: true, data: settings });
   } catch (error) {

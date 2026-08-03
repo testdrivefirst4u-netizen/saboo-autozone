@@ -73,7 +73,8 @@ export async function GET(req) {
     const services = await Service.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     return NextResponse.json({ success: true, data: services }, { status: 200 });
   } catch (error) {

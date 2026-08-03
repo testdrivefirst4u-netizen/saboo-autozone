@@ -22,7 +22,7 @@ export async function GET(req) {
     const includeUnpublished = wantsAll && (await isAuthenticated(req));
 
     const filter = includeUnpublished ? {} : { isPublished: true };
-    const blogs = await Blog.find(filter).sort({ createdAt: -1 });
+    const blogs = await Blog.find(filter).sort({ createdAt: -1 }).lean();
 
     return NextResponse.json({ success: true, data: blogs });
   } catch (error) {
@@ -49,7 +49,7 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Could not derive a URL slug from the title' }, { status: 400 });
     }
 
-    const existing = await Blog.findOne({ slug });
+    const existing = await Blog.findOne({ slug }).lean();
     if (existing) {
       return NextResponse.json(
         { error: `A blog post with the slug "${slug}" already exists` },

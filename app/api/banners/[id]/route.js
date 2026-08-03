@@ -13,7 +13,7 @@ export async function GET(req, { params }) {
   try {
     await ConnectDB();
     const { id } = await params;
-    const banner = await Banner.findById(id);
+    const banner = await Banner.findById(id).lean();
 
     if (!banner) {
       return NextResponse.json({ error: 'Banner not found' }, { status: 404 });

@@ -60,7 +60,8 @@ export async function GET(req) {
     const data = await Home.find(filter)
       .sort({ createdAt: -1 }) // latest first
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     const total = await Home.countDocuments(filter);
     const totalPages = Math.ceil(total / limit);

@@ -15,7 +15,7 @@ export async function GET(req) {
     const includeUnpublished = wantsAll && (await isAuthenticated(req));
 
     const filter = includeUnpublished ? {} : { isPublished: true };
-    const banners = await Banner.find(filter).sort({ order: 1, createdAt: 1 });
+    const banners = await Banner.find(filter).sort({ order: 1, createdAt: 1 }).lean();
 
     return NextResponse.json({ success: true, data: banners });
   } catch (error) {

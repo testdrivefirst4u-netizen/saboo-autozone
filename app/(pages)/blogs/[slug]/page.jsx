@@ -6,6 +6,12 @@ import { Calendar, User, ArrowLeft } from 'lucide-react';
 import { getBlogBySlug, getAllBlogs } from '../../../../lib/getBlogs';
 import StructuredData from '../../../components/StructuredData';
 
+// Blog content only changes via the admin CMS, which already calls
+// revalidatePath() on save/delete — this time-based window is just a
+// safety net. Without it the page had no cache config at all, so every
+// visit re-ran the Mongoose lookup and re-rendered from scratch.
+export const revalidate = 3600;
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const post = await getBlogBySlug(slug);

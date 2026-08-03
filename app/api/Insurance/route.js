@@ -90,7 +90,8 @@ export async function GET(req) {
     const entries = await Insurance.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     return NextResponse.json(
       { success: true, data: entries },

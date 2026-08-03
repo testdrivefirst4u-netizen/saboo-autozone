@@ -21,7 +21,7 @@ export async function GET(req, { params }) {
   try {
     await ConnectDB();
     const { id } = await params;
-    const vehicle = await Vehicle.findById(id);
+    const vehicle = await Vehicle.findById(id).lean();
 
     if (!vehicle) {
       return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 });
@@ -46,7 +46,7 @@ export async function PUT(req, { params }) {
 
     if (body.slug) {
       const slug = slugify(body.slug);
-      const existing = await Vehicle.findOne({ slug, _id: { $ne: id } });
+      const existing = await Vehicle.findOne({ slug, _id: { $ne: id } }).lean();
       if (existing) {
         return NextResponse.json(
           { error: `A vehicle with the slug "${slug}" already exists` },

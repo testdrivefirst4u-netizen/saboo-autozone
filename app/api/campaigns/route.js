@@ -1,9 +1,8 @@
-import { NextResponse, after } from 'next/server';
+import { NextResponse } from 'next/server';
 import { ConnectDB } from '../../../lib/config/db';
 import EmailCampaign from '../../../lib/models/emailCampaign';
 import { isAuthenticated } from '../../../lib/auth';
 import { resolveCampaignRecipients } from '../../../lib/resolveCampaignRecipients';
-import { sendCampaignBatch } from '../../../lib/sendCampaignEmail';
 
 // GET - admin only: campaign history, most recent first.
 export async function GET(req) {
@@ -13,17 +12,25 @@ export async function GET(req) {
 
   try {
     await ConnectDB();
-    const campaigns = await EmailCampaign.find().sort({ createdAt: -1 }).limit(50);
+    const campaigns = await EmailCampaign.find()
+      .select('-recipients') // can be thousands of entries long, history doesn't need it
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
     return NextResponse.json({ success: true, data: campaigns });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
-// POST - admin only: creates the campaign record, responds immediately
-// with the recipient count, then sends the actual throttled batch in the
-// background via after() — a 50-300 recipient send would otherwise run
-// well past a normal request's time limit.
+// POST - admin only: creates the campaign record with the recipient list
+// frozen at this moment, but does NOT send anything itself. Sending is
+// driven by the browser calling /api/campaigns/[id]/send-batch repeatedly
+// in small chunks — a single request handling the whole list (even via
+// after()) reliably got killed mid-send by the host's serverless function
+// time limit once a campaign passed ~40 recipients, leaving it stuck
+// showing "sending" forever with no error. Small batches stay comfortably
+// under any such limit regardless of total list size.
 export async function POST(req) {
   if (!(await isAuthenticated(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -49,31 +56,9 @@ export async function POST(req) {
       message: isHtml ? message : message.trim(),
       isHtml: !!isHtml,
       source: recipientSource,
+      recipients,
       recipientCount: recipients.length,
       status: 'sending',
-    });
-
-    after(async () => {
-      try {
-        const { sentCount, failedCount } = await sendCampaignBatch({
-          subject: campaign.subject,
-          message: campaign.message,
-          isHtml: campaign.isHtml,
-          recipients,
-          onProgress: async ({ sentCount, failedCount }) => {
-            await EmailCampaign.findByIdAndUpdate(campaign._id, { sentCount, failedCount });
-          },
-        });
-
-        await EmailCampaign.findByIdAndUpdate(campaign._id, {
-          sentCount,
-          failedCount,
-          status: sentCount > 0 ? 'completed' : 'failed',
-        });
-      } catch (error) {
-        console.error('Campaign background send failed:', error.message);
-        await EmailCampaign.findByIdAndUpdate(campaign._id, { status: 'failed' });
-      }
     });
 
     return NextResponse.json({ success: true, data: campaign }, { status: 201 });
