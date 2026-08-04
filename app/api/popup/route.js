@@ -12,7 +12,12 @@ export async function GET() {
     if (!settings) {
       settings = (await PopupSettings.create({})).toObject();
     }
-    return NextResponse.json({ success: true, data: settings });
+    const res = NextResponse.json({ success: true, data: settings });
+    // Same response for every visitor, fetched on every homepage load —
+    // CDN-cache it so repeat requests hit Vercel's edge instead of
+    // invoking the function every time.
+    res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    return res;
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

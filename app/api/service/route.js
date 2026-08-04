@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { ConnectDB } from '../../../lib/config/db';
 import Service from '../../../lib/models/service';
 import { isAuthenticated } from '../../../lib/auth';
@@ -26,17 +26,21 @@ export async function POST(req) {
       pick_up,
     });
 
-    await sendLeadNotification({
-      leadType: 'Service Booking',
-      fields: {
-        Name: name,
-        Email: email,
-        Phone: number,
-        Vehicle: vehicle,
-        Outlet: outlet,
-        'Pick Up': pick_up,
-      },
-    });
+    // The lead is already saved above — deferring the notification email
+    // so the SMTP round-trip doesn't add to the customer's wait time.
+    after(() =>
+      sendLeadNotification({
+        leadType: 'Service Booking',
+        fields: {
+          Name: name,
+          Email: email,
+          Phone: number,
+          Vehicle: vehicle,
+          Outlet: outlet,
+          'Pick Up': pick_up,
+        },
+      })
+    );
 
     return NextResponse.json(
       { success: true, data: newEntry },

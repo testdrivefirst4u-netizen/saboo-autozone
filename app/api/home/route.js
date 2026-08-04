@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { ConnectDB } from "../../../lib/config/db";
 import Home from "../../../lib/models/home";
 import { isAuthenticated } from "../../../lib/auth";
@@ -19,10 +19,14 @@ export async function POST(req) {
 
     const newEntry = await Home.create({ name, email, number });
 
-    await sendLeadNotification({
-      leadType: 'Request a Call Back',
-      fields: { Name: name, Email: email, Phone: number },
-    });
+    // The lead is already saved above — deferring the notification email
+    // so the SMTP round-trip doesn't add to the customer's wait time.
+    after(() =>
+      sendLeadNotification({
+        leadType: 'Request a Call Back',
+        fields: { Name: name, Email: email, Phone: number },
+      })
+    );
 
     return NextResponse.json(
       { success: true, data: newEntry },

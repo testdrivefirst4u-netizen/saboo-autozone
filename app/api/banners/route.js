@@ -17,7 +17,15 @@ export async function GET(req) {
     const filter = includeUnpublished ? {} : { isPublished: true };
     const banners = await Banner.find(filter).sort({ order: 1, createdAt: 1 }).lean();
 
-    return NextResponse.json({ success: true, data: banners });
+    const res = NextResponse.json({ success: true, data: banners });
+    // The public (unauthenticated) list is identical for every visitor —
+    // CDN-cache it so repeat requests hit Vercel's edge instead of
+    // invoking the function every time. Never cache the admin ?all=true
+    // response, which includes drafts.
+    if (!includeUnpublished) {
+      res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    }
+    return res;
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

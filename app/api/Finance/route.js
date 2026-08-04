@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import Finance from '../../../lib/models/finance';
 import { ConnectDB } from '../../../lib/config/db';
 import { isAuthenticated } from '../../../lib/auth';
@@ -83,19 +83,25 @@ export async function POST(req) {
       duration,
     });
 
-    await sendLeadNotification({
-      leadType: 'Finance',
-      fields: {
-        Name: name,
-        Email: email,
-        Phone: number,
-        Model: model,
-        Outlet: outlet,
-        Amount: amount,
-        Duration: duration,
-        Message: message,
-      },
-    });
+    // The lead is already saved above — the notification email is a
+    // side-effect for the sales team, not something the customer submitting
+    // the form needs to wait for. after() runs it once the response has
+    // already been sent, so the SMTP round-trip doesn't add to their wait.
+    after(() =>
+      sendLeadNotification({
+        leadType: 'Finance',
+        fields: {
+          Name: name,
+          Email: email,
+          Phone: number,
+          Model: model,
+          Outlet: outlet,
+          Amount: amount,
+          Duration: duration,
+          Message: message,
+        },
+      })
+    );
 
     return NextResponse.json(
       { success: true, data: newFinance },
