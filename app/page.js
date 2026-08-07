@@ -53,7 +53,7 @@ export default async function Home() {
 
   return (
     <main>
-      <HomePromoPopup />
+      {/* <HomePromoPopup /> */}
       <Hero banners={banners} />
       <RequestCallback />
       <CardSlider />
