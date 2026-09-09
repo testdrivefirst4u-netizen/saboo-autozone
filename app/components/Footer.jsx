@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 
@@ -110,10 +111,22 @@ const DownFooter = () => {
   return (
     <div className="flex flex-col bg-[#9E2A31] text-white">
       <div className="flex-grow items-center">
-        <div className="container mx-auto text-center border-gray-700 p-2">
+        <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 border-gray-700 p-2 text-center">
           <p>
             &copy; {new Date().getFullYear()} Saboo Autozone. All rights reserved.
           </p>
+          <span className="flex items-center gap-2">
+            Developed by
+            <a href="https://www.broaddcast.com/" target="_blank" rel="noopener noreferrer">
+              <Image
+                src="/broaddcast.svg"
+                alt="Broaddcast"
+                width={103}
+                height={35}
+                className="h-6 w-auto"
+              />
+            </a>
+          </span>
         </div>
       </div>
     </div>
