@@ -10,10 +10,11 @@ import { getAllBlogs } from '../../../lib/getBlogs';
 export const revalidate = 3600;
 
 export const metadata = {
-  title: 'Blog | Saboo AutoZone — Ashok Leyland Dealer in Hyderabad',
+  title: 'Commercial Vehicle Tips & Guides | Saboo AutoZone',
   description:
-    'Practical guides and insights on buying, financing, and maintaining Ashok Leyland commercial vehicles from Saboo AutoZone.',
-  keywords: 'Ashok Leyland blog, commercial vehicle guides, Saboo AutoZone blog',
+    'Practical advice on buying, financing and maintaining commercial vehicles. Read expert guides and insights from Saboo AutoZone, Hyderabad.',
+  keywords:
+    'commercial vehicle buying guide, LCV maintenance tips, truck finance guide, Ashok Leyland blog, CNG commercial vehicle benefits',
   alternates: {
     canonical: 'https://sabooautozone.com/blogs',
   },

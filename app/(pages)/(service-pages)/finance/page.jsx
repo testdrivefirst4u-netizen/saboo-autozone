@@ -4,22 +4,23 @@ import { IoIosHome } from 'react-icons/io';
 import FinanceForm from '../../../components/Forms/Finance'; // adjust path as per your folder structure
 
 export const metadata = {
-  title: 'Ashok Leyland Truck Finance | Easy Loan & EMI Options',
+  title: 'Ashok Leyland Truck & LCV Finance Hyderabad | Saboo AutoZone',
   description:
-    'Get easy finance for Ashok Leyland commercial trucks with flexible loan options, low EMIs, and quick approvals. Apply online for truck finance today.',
+    'Get simple, hassle-free finance for Ashok Leyland trucks and LCVs in Hyderabad with high funding options. Apply through Saboo AutoZone today.',
   keywords: [
-    'Ashok Leyland Finance',
-    'Truck Loans Hyderabad',
-    'Commercial Vehicle Loan',
-    'Ashok Leyland Loan EMI',
+    'Ashok Leyland truck finance',
+    'LCV finance Hyderabad',
+    'commercial vehicle loan Hyderabad',
+    'Dost finance',
+    'truck loan EMI',
   ],
   alternates: {
     canonical: 'https://sabooautozone.com/finance',
   },
   openGraph: {
-    title: 'Ashok Leyland Truck Finance',
+    title: 'Ashok Leyland Truck & LCV Finance Hyderabad | Saboo AutoZone',
     description:
-      'Apply for finance on Ashok Leyland trucks with flexible EMI options.',
+      'Get simple, hassle-free finance for Ashok Leyland trucks and LCVs in Hyderabad with high funding options. Apply through Saboo AutoZone today.',
     url: 'https://sabooautozone.com/finance',
     images: ['/img/finance-banner.webp'],
   },

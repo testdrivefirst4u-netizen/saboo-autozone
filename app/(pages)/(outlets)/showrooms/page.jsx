@@ -37,20 +37,21 @@ const showroomsSchema = showroomLocation.map((loc) => ({
 }));
 
 export const metadata = {
-  title: 'Ashok Leyland Showrooms in Hyderabad | Saboo Autozone',
+  title: 'Ashok Leyland Showrooms in Hyderabad | Saboo AutoZone',
   description:
-    'Visit Saboo Autozone Ashok Leyland showrooms in Hyderabad, Kukatpally, LB Nagar, Uppal, Attapur, and more. Explore commercial vehicles, offers, and financing options.',
+    'Visit Saboo AutoZone Ashok Leyland showrooms in Uppal, Kukatpally, LB Nagar, Attapur & more. Explore LCVs, trucks, offers and finance options.',
   keywords: [
-    'Ashok Leyland showrooms Hyderabad',
-    'Ashok Leyland dealers Hyderabad',
-    'Saboo Autozone showrooms',
-    'Ashok Leyland trucks Hyderabad',
-    'Ashok Leyland commercial vehicles',
+    'Ashok Leyland showroom Hyderabad',
+    'Ashok Leyland showroom Uppal',
+    'Ashok Leyland showroom Kukatpally',
+    'Ashok Leyland showroom LB Nagar',
+    'Ashok Leyland showroom Attapur',
+    'Ashok Leyland dealers Telangana',
   ],
   openGraph: {
-    title: 'Ashok Leyland Showrooms in Hyderabad | Saboo Autozone',
+    title: 'Ashok Leyland Showrooms in Hyderabad | Saboo AutoZone',
     description:
-      'Find Saboo Autozone Ashok Leyland showrooms across Hyderabad and Telangana. Get directions, contact info, and the best deals on commercial vehicles.',
+      'Visit Saboo AutoZone Ashok Leyland showrooms in Uppal, Kukatpally, LB Nagar, Attapur & more. Explore LCVs, trucks, offers and finance options.',
     url: 'https://sabooautozone.com/showrooms',
     siteName: 'Saboo Autozone',
     images: [

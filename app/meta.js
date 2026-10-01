@@ -6,10 +6,10 @@ export const SeoData = {
     keywords: 'Ashok Leyland Dealers in Hyderabad',
   },
   About: {
-    title: 'Ashok Leyland Authorized Dealers in Hyderabad | Saboo AutoZone',
+    title: 'About Saboo AutoZone | Ashok Leyland Dealer',
     description:
-      'Saboo AutoZone is leading Ashok Leyland authorized dealers in Hyderabad, Telangana. Ashok Leyland light commercial vehicles, trucks & buses are the leading brand in light commercial vehicle segment in India.',
-    keywords: 'Ashok Leyland Authorized Dealers in Hyderabad',
+      'Know more about Saboo AutoZone, an authorised Ashok Leyland dealer serving Hyderabad & Telangana with sales, spare parts, finance and service.',
+    keywords: 'Saboo AutoZone, Saboo AutoZone Hyderabad, Ashok Leyland authorised dealer, Saboo RKS group',
     image:
       'https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/sabooautozone/og-tags/sabooautozone-about-us.jpg',
   },
@@ -33,11 +33,11 @@ export const SeoData = {
       'https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/sabooautozone/og-tags/sabooautozone-book-a-service.jpg',
   },
   Contact: {
-    title:
-      'Saboo AutoZone | Contact us for Ashok Leyland Light Commercial Trucks Sales & Service',
+    title: 'Contact Saboo AutoZone | Ashok Leyland Dealer',
     description:
-      'Contact your nearest Saboo AutoZone showroom for any Ashok Leyland Commercial vehicle enquiry. For queries about any of the Ashok Leyland light commercial vehicles, feedback or complaints call now 91002 55555.',
-    keywords: 'CONTACT US',
+      'Contact Saboo AutoZone for Ashok Leyland vehicle pricing, finance, spare parts and service in Hyderabad. Call +91 91002 55555 or WhatsApp us.',
+    keywords:
+      'Saboo AutoZone contact number, Ashok Leyland dealer contact Hyderabad, Ashok Leyland WhatsApp enquiry',
     image:
       'https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/sabooautozone/og-tags/sabooautozone-contact-us.jpg',
   },
@@ -259,10 +259,11 @@ export const VehiclesMeta = {
     image: '../../src/img/saathi/banner_saathi.png',
   },
   Vehicles: {
-    title: 'Ashok Leyland Light Commercial Vehicles | Saboo AutoZone',
+    title: 'Ashok Leyland LCVs & Trucks in Hyderabad | Saboo AutoZone',
     description:
-      'Ashok Leyland Light Commercial Vehicles include Bada Dost, DOST, Dost +, Dost Strong, Dost CNG, Partner, Mitr School and Staff bus. Get best offers on Ashok Leyland commercial vehicles. Call now 91002 55555.',
-    keywords: 'Ashok Leyland Light Commercial Vehicles',
+      'Explore Ashok Leyland Dost, Bada Dost, Partner trucks and MiTR buses in Hyderabad. Compare models, get finance options & book a test drive.',
+    keywords:
+      'Ashok Leyland vehicles Hyderabad, Ashok Leyland LCV price Hyderabad, Ashok Leyland trucks Hyderabad, Dost, Bada Dost, Partner truck, MiTR bus, commercial vehicles Hyderabad',
     image:
       'https://images-saboomaruti-in.s3.ap-south-1.amazonaws.com/sabooautozone/og-tags/sabooautozone-light-vehicles.jpg',
   },

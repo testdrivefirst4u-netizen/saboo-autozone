@@ -35,7 +35,9 @@ export async function generateMetadata({ searchParams }) {
   return {
     title: 'Compare Ashok Leyland Vehicles | Saboo AutoZone',
     description:
-      'Compare Ashok Leyland LCVs and electric vehicles side-by-side — power, payload, GVW, engine, fuel type and pricing. Find the right commercial vehicle at Saboo AutoZone, Hyderabad.',
+      'Compare Ashok Leyland Dost, Bada Dost and Partner models side by side on features and specifications. Find the right vehicle for your business.',
+    keywords:
+      'compare Ashok Leyland Dost, Dost Plus vs Bada Dost, Ashok Leyland LCV comparison, Dost Strong vs Dost Plus',
     alternates: { canonical: 'https://sabooautozone.com/compare' },
   };
 }

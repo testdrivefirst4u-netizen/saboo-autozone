@@ -4,24 +4,19 @@ import { IoIosHome } from 'react-icons/io';
 import ServiceForm from '../../../components/Forms/ServiceForm';
 
 export const metadata = {
-  title:
-    'Book Ashok Leyland Commercial Vehicle Service Online | Saboo AutoZone',
+  title: 'Book Ashok Leyland Service in Hyderabad | Saboo AutoZone',
   description:
-    'Easily book Ashok Leyland commercial vehicle service online with Saboo AutoZone. Choose your vehicle, select outlet, request pickup, and ensure expert maintenance for your trucks & buses.',
+    'Book your Ashok Leyland vehicle service online at Saboo AutoZone. Choose your nearest service center in Hyderabad & Telangana and schedule a slot.',
   keywords: [
     'Ashok Leyland service booking',
-    'Ashok Leyland truck service Hyderabad',
-    'Ashok Leyland commercial vehicle service',
-    'Ashok Leyland pickup service',
-    'Saboo AutoZone service booking',
-    'Ashok Leyland Dost service',
-    'Ashok Leyland Bada Dost service',
-    'Ashok Leyland workshop near me',
+    'book vehicle service Hyderabad',
+    'Ashok Leyland service appointment',
+    'Saboo AutoZone service',
   ],
   openGraph: {
-    title: 'Book Ashok Leyland Service | Saboo AutoZone',
+    title: 'Book Ashok Leyland Service in Hyderabad | Saboo AutoZone',
     description:
-      'Book Ashok Leyland truck & commercial vehicle service online. Hassle-free booking, doorstep pickup available across Hyderabad & Telangana.',
+      'Book your Ashok Leyland vehicle service online at Saboo AutoZone. Choose your nearest service center in Hyderabad & Telangana and schedule a slot.',
     url: 'https://sabooautozone.com/book-a-service',
     siteName: 'Saboo AutoZone',
     images: [

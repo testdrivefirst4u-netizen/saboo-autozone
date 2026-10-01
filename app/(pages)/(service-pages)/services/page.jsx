@@ -3,20 +3,18 @@ import Image from 'next/image';
 import { IoIosHome } from 'react-icons/io';
 
 export const metadata = {
-  title:
-    'Ashok Leyland Services in Hyderabad | Finance & Insurance | Saboo AutoZone',
+  title: 'Ashok Leyland Service Center in Hyderabad | Saboo AutoZone',
   description:
-    'Discover Ashok Leyland services in Hyderabad with Saboo AutoZone. Explore easy finance options and comprehensive insurance services for your commercial vehicles.',
+    'Genuine spare parts, trained technicians and complete service support for your Ashok Leyland vehicle in Hyderabad & Telangana at Saboo AutoZone.',
   keywords:
-    'Ashok Leyland Services Hyderabad, Ashok Leyland Finance Hyderabad, Ashok Leyland Insurance Hyderabad, Saboo AutoZone Services, Commercial Vehicle Finance, Commercial Vehicle Insurance',
+    'Ashok Leyland service center Hyderabad, Ashok Leyland spare parts Hyderabad, commercial vehicle service Hyderabad, Ashok Leyland genuine parts',
   alternates: {
     canonical: 'https://sabooautozone.com/services',
   },
   openGraph: {
-    title:
-      'Ashok Leyland Services in Hyderabad | Finance & Insurance | Saboo AutoZone',
+    title: 'Ashok Leyland Service Center in Hyderabad | Saboo AutoZone',
     description:
-      'Get complete Ashok Leyland services in Hyderabad. Finance and Insurance solutions available at Saboo AutoZone for your commercial vehicles.',
+      'Genuine spare parts, trained technicians and complete service support for your Ashok Leyland vehicle in Hyderabad & Telangana at Saboo AutoZone.',
     url: 'https://sabooautozone.com/services', // update with your real URL
     siteName: 'Saboo AutoZone',
     images: [

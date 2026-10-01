@@ -8,39 +8,43 @@ import Offerings from './components/Offerings.jsx';
 import CoreValues from './components/CoreValues'
 import HomePromoPopup from './components/HomePromoPopup.jsx';
 import { getAllBanners } from '../lib/getBanners';
-import { getCurrentFestival } from '../lib/festivalCalendar';
+import { getFestivePhase, getHomepageFestiveMeta, withFestiveKeywords } from '../lib/festiveSeo';
 
 // Banners are managed from /admin/banners; revalidate periodically so
 // changes go live without needing a full redeploy.
 export const revalidate = 60;
 
+const BASE_TITLE = 'Ashok Leyland Dealer Hyderabad & Telangana | Saboo AutoZone';
+const BASE_DESCRIPTION =
+  'Saboo AutoZone, authorised Ashok Leyland dealer in Hyderabad. Explore Dost, Bada Dost, Partner trucks & MiTR buses with finance, insurance & service.';
+const BASE_KEYWORDS = [
+  'Ashok Leyland dealer Hyderabad',
+  'Ashok Leyland dealer Telangana',
+  'Saboo AutoZone',
+  'Ashok Leyland commercial vehicles Telangana',
+  'Ashok Leyland truck showroom Hyderabad',
+  'Ashok Leyland LCV Hyderabad',
+  'Ashok Leyland bus dealer Hyderabad',
+  'Ashok Leyland finance and insurance',
+  'Ashok Leyland service Hyderabad',
+];
+
 export function generateMetadata() {
   const now = new Date();
   const year = now.getFullYear();
-  const festival = getCurrentFestival(now);
+  const phase = getFestivePhase(now);
 
-  const title = `Saboo AutoZone | Ashok Leyland Commercial Vehicle Dealer in Hyderabad & Telangana ${year}`;
-  const ogTitle = `Saboo AutoZone | Ashok Leyland Dealer in Hyderabad & Telangana`;
-  const description = `Saboo AutoZone is an authorised Ashok Leyland dealer in Hyderabad, offering a wide range of light commercial vehicles (LCVs), trucks, buses, finance, insurance, and expert vehicle servicing across Telangana. Grab special ${festival.name} ${year} offers today.`;
-  const ogDescription = `Explore Ashok Leyland commercial vehicles with Saboo AutoZone. Authorised dealer for trucks, buses, finance, insurance, and servicing across Hyderabad & Telangana. Special ${festival.name} ${year} offers now on.`;
+  const { title, description } = phase
+    ? getHomepageFestiveMeta(phase, year)
+    : { title: BASE_TITLE, description: BASE_DESCRIPTION };
 
   return {
     title,
     description,
-    keywords: [
-      'Ashok Leyland dealer Hyderabad',
-      'Ashok Leyland commercial vehicles Telangana',
-      'Ashok Leyland truck showroom',
-      'Ashok Leyland bus dealer Hyderabad',
-      'Ashok Leyland service Hyderabad',
-      'Saboo AutoZone',
-      'Ashok Leyland finance and insurance',
-      `${festival.name} offers ${year}`,
-      `Ashok Leyland ${festival.name} offer ${year}`,
-    ],
+    keywords: withFestiveKeywords(BASE_KEYWORDS, Boolean(phase)),
     openGraph: {
-      title: ogTitle,
-      description: ogDescription,
+      title,
+      description,
       url: 'https://sabooautozone.com',
       siteName: 'Saboo AutoZone',
       images: [
@@ -56,8 +60,8 @@ export function generateMetadata() {
     },
     twitter: {
       card: 'summary_large_image',
-      title: ogTitle,
-      description: ogDescription,
+      title,
+      description,
       images: ['/img/og-image.jpg'],
     },
     alternates: {

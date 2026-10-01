@@ -4,20 +4,18 @@ import Image from 'next/image';
 import { IoIosHome } from 'react-icons/io';
 
 export const metadata = {
-  title:
-    'Ashok Leyland Showrooms & Service Centers in Hyderabad | Saboo AutoZone',
+  title: 'Ashok Leyland Showrooms & Service Centers | Saboo AutoZone',
   description:
-    'Explore Saboo AutoZone’s network of Ashok Leyland showrooms and service centers in Hyderabad. Find nearby outlets, book service appointments, and locate authorized sales and service facilities.',
+    'Find Saboo AutoZone Ashok Leyland showrooms and service centers across Hyderabad and Telangana. Get addresses, contact details & directions.',
   keywords:
-    'Ashok Leyland showrooms Hyderabad, Ashok Leyland service centers Hyderabad, Ashok Leyland outlets, Saboo AutoZone showrooms, Saboo AutoZone service centers',
+    'Ashok Leyland showrooms Hyderabad, Ashok Leyland service centers Hyderabad, Ashok Leyland outlets, Saboo AutoZone showrooms',
   alternates: {
     canonical: 'https://sabooautozone.com/outlets',
   },
   openGraph: {
-    title:
-      'Ashok Leyland Showrooms & Service Centers in Hyderabad | Saboo AutoZone',
+    title: 'Ashok Leyland Showrooms & Service Centers | Saboo AutoZone',
     description:
-      'Discover authorized Ashok Leyland showrooms and service outlets by Saboo AutoZone in Hyderabad. Book service or find the nearest showroom easily.',
+      'Find Saboo AutoZone Ashok Leyland showrooms and service centers across Hyderabad and Telangana. Get addresses, contact details & directions.',
     url: 'https://sabooautozone.com/outlets', // replace with your actual URL
     siteName: 'Saboo AutoZone',
     images: [

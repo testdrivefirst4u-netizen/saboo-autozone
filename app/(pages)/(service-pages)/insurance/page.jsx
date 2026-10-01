@@ -12,22 +12,22 @@ export default function page() {
   );
 }
 export const metadata = {
-  title: 'Ashok Leyland Truck Insurance | Commercial Vehicle Coverage',
+  title: 'Ashok Leyland Vehicle Insurance Hyderabad | Saboo AutoZone',
   description:
-    'Get Ashok Leyland truck insurance with comprehensive coverage, affordable premiums, and hassle-free claim settlement. Apply online today.',
+    'Get insurance for your Ashok Leyland commercial vehicle through Saboo AutoZone in Hyderabad. Easy renewals and claim support for LCVs, trucks & buses.',
   keywords: [
-    'Ashok Leyland Insurance',
-    'Truck Insurance Hyderabad',
-    'Commercial Vehicle Insurance',
-    'Ashok Leyland Insurance Claim',
+    'commercial vehicle insurance Hyderabad',
+    'Ashok Leyland insurance',
+    'LCV insurance renewal',
+    'truck insurance Hyderabad',
   ],
   alternates: {
     canonical: 'https://sabooautozone.com/insurance',
   },
   openGraph: {
-    title: 'Ashok Leyland Truck Insurance',
+    title: 'Ashok Leyland Vehicle Insurance Hyderabad | Saboo AutoZone',
     description:
-      'Apply for Ashok Leyland commercial vehicle insurance with hassle-free claim support.',
+      'Get insurance for your Ashok Leyland commercial vehicle through Saboo AutoZone in Hyderabad. Easy renewals and claim support for LCVs, trucks & buses.',
     url: 'https://sabooautozone.com/insurance',
     images: ['/img/insurance-banner.webp'],
   },

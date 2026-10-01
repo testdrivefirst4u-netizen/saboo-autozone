@@ -5,7 +5,6 @@ import './globals.css';
 import { ToastContainer } from 'react-toastify';
 import PathBasedLayout from './components/PathBasedLayout';
 import StructuredData from './components/StructuredData';
-import { getCurrentFestival } from '../lib/festivalCalendar';
 
 const GA4_ID = 'G-GN2T2ZNS4W';
 const GOOGLE_ADS_ID = 'AW-585309476';
@@ -40,24 +39,23 @@ const geistMono = Geist_Mono({
 });
 
 export function generateMetadata() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const festival = getCurrentFestival(now);
+  const year = new Date().getFullYear();
 
-  const title = `Saboo AutoZone | Ashok Leyland Dealer in Hyderabad & Telangana ${year}`;
-  const description = `Saboo AutoZone is an authorised Ashok Leyland dealer in Hyderabad, offering light commercial vehicles, trucks, buses, finance, insurance, and expert vehicle servicing across Telangana. Enjoy special ${festival.name} ${year} offers on Dost, Bada Dost, Partner & MiTR.`;
+  // Sitewide fallback for any page that doesn't define its own metadata
+  // (e.g. /awards, /thank-you, /login). Pages with festive copy of their
+  // own (home, /vehicles, Dost Plus) override this — see lib/festiveSeo.js.
+  const title = `Ashok Leyland Dealer Hyderabad & Telangana ${year} | Saboo AutoZone`;
+  const description = `Saboo AutoZone, authorised Ashok Leyland dealer in Hyderabad. Explore Dost, Bada Dost, Partner trucks & MiTR buses with finance, insurance & service.`;
   const keywords = [
-    'Saboo AutoZone',
     'Ashok Leyland dealer Hyderabad',
-    'Ashok Leyland Telangana',
-    'commercial vehicles Hyderabad',
-    'Dost price Hyderabad',
-    'Bada Dost price Hyderabad',
-    `${festival.name} offers ${year}`,
-    `Ashok Leyland ${festival.name} offer ${year}`,
-    `commercial vehicle offers ${year}`,
-    'truck finance Hyderabad',
-    'commercial vehicle insurance Telangana',
+    'Ashok Leyland dealer Telangana',
+    'Saboo AutoZone',
+    'Ashok Leyland commercial vehicles Telangana',
+    'Ashok Leyland truck showroom Hyderabad',
+    'Ashok Leyland LCV Hyderabad',
+    'Ashok Leyland bus dealer Hyderabad',
+    'Ashok Leyland finance and insurance',
+    'Ashok Leyland service Hyderabad',
   ];
 
   return {

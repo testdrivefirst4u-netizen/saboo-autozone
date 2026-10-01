@@ -1,4 +1,6 @@
 import { getVehicleBySlug } from '../../../lib/getVehicle';
+import { VEHICLE_SEO_DEFAULTS } from '../../../lib/vehicleSeoDefaults';
+import { getFestivePhase, getDostPlusFestiveMeta, withFestiveKeywords } from '../../../lib/festiveSeo';
 import { getVehicleProsCons, getVehicleFAQs } from '../../constants/vehiclesData/prosConsFaq';
 import { getVehicleSpecStrip, getVehicleFeaturePills } from '../../constants/vehiclesData/specStrip';
 import StructuredData from '../../components/StructuredData';
@@ -40,18 +42,40 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const defaults = VEHICLE_SEO_DEFAULTS[vehicle.slug];
+
+  // Dost Plus gets a festive-season title/description swap on top of its
+  // normal default, same as the homepage and /vehicles — see lib/festiveSeo.js.
+  const festive =
+    vehicle.slug === 'dost-plus-on-road-price-in-hyderabad' && getFestivePhase()
+      ? getDostPlusFestiveMeta(new Date().getFullYear())
+      : null;
+
+  const title =
+    vehicle.seo?.title ||
+    festive?.title ||
+    defaults?.title ||
+    `Ashok Leyland ${vehicle.title} Price in Hyderabad | Mileage & Specs`;
+  const description =
+    vehicle.seo?.description ||
+    festive?.description ||
+    defaults?.description ||
+    `Ashok Leyland ${vehicle.title} on-road price in Hyderabad. Check technical specifications, mileage, features at Saboo AutoZone showrooms. Call 91002 55555 for best offers.`;
+  const keywords =
+    vehicle.seo?.keywords ||
+    withFestiveKeywords((defaults?.keywords || '').split(', ').filter(Boolean), Boolean(festive)).join(', ') ||
+    undefined;
+
   return {
-    title: vehicle.seo?.title || `Ashok Leyland ${vehicle.title} Price in Hyderabad | Mileage & Specs`,
-    description:
-      vehicle.seo?.description ||
-      `Ashok Leyland ${vehicle.title} on-road price in Hyderabad. Check technical specifications, mileage, features at Saboo AutoZone showrooms. Call 91002 55555 for best offers.`,
-    keywords: vehicle.seo?.keywords || undefined,
+    title,
+    description,
+    keywords: keywords || undefined,
     alternates: {
       canonical: `https://sabooautozone.com/${vehicle.slug}`,
     },
     openGraph: {
-      title: vehicle.seo?.title || `Ashok Leyland ${vehicle.title} - Price & Specifications`,
-      description: vehicle.seo?.description || vehicle.desc,
+      title,
+      description,
       images: [vehicle.image],
     },
   };
