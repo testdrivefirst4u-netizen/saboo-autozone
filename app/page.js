@@ -8,6 +8,7 @@ import Offerings from './components/Offerings.jsx';
 import CoreValues from './components/CoreValues'
 import HomePromoPopup from './components/HomePromoPopup.jsx';
 import { getAllBanners } from '../lib/getBanners';
+import { buildMetadata } from '../lib/seo';
 import { getFestivePhase, getHomepageFestiveMeta, withFestiveKeywords } from '../lib/festiveSeo';
 
 // Banners are managed from /admin/banners; revalidate periodically so
@@ -38,36 +39,13 @@ export function generateMetadata() {
     ? getHomepageFestiveMeta(phase, year)
     : { title: BASE_TITLE, description: BASE_DESCRIPTION };
 
-  return {
+  return buildMetadata({
     title,
     description,
     keywords: withFestiveKeywords(BASE_KEYWORDS, Boolean(phase)),
-    openGraph: {
-      title,
-      description,
-      url: 'https://sabooautozone.com',
-      siteName: 'Saboo AutoZone',
-      images: [
-        {
-          url: '/img/og-image.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Saboo AutoZone - Ashok Leyland Dealer Hyderabad',
-        },
-      ],
-      type: 'website',
-      locale: 'en_IN',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: ['/img/og-image.jpg'],
-    },
-    alternates: {
-      canonical: 'https://sabooautozone.com',
-    },
-  };
+    path: '',
+    imageAlt: 'Saboo AutoZone - Ashok Leyland Dealer Hyderabad',
+  });
 }
 
 export default async function Home() {
@@ -76,6 +54,11 @@ export default async function Home() {
   return (
     <main>
       {/* <HomePromoPopup /> */}
+      {/* The hero is image-only, so the page's main heading is provided
+          here for search engines and screen readers. */}
+      <h1 className='sr-only'>
+        Saboo AutoZone — Authorised Ashok Leyland Dealer in Hyderabad &amp; Telangana
+      </h1>
       <Hero banners={banners} />
       <RequestCallback />
       <CardSlider />

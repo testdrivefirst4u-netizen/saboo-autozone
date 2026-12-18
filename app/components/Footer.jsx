@@ -25,29 +25,29 @@ const MiddleFooter = () => {
         <div className="w-full md:w-1/5 mb-4 md:mb-0">
           <h2 className="text-lg font-semibold mb-4">SOCIAL MEDIA</h2>
           <div className="flex flex-wrap space-x-4 mt-4 items-center">
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.facebook.com/saboo.autozone" target="_blank" rel="noopener noreferrer" aria-label="Saboo AutoZone on Facebook">
               <div className="bg-white rounded-full p-2">
                 <FaFacebook className="h-6 w-6 text-[#9E2A31]" />
               </div>
             </a>
-            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://x.com/sabooautozone1" target="_blank" rel="noopener noreferrer" aria-label="Saboo AutoZone on X">
               <div className="bg-white rounded-full p-2">
                 <FaXTwitter className="h-6 w-6 text-[#9E2A31]" />
               </div>
             </a>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.instagram.com/saboo_autozone/" target="_blank" rel="noopener noreferrer" aria-label="Saboo AutoZone on Instagram">
               <div className="bg-white rounded-full p-2">
                 <FaInstagram className="h-6 w-6 text-[#9E2A31]" />
               </div>
             </a>
           </div>
           <div className="flex flex-wrap mt-4">
-            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.youtube.com/@sabooautozone" target="_blank" rel="noopener noreferrer" aria-label="Saboo AutoZone on YouTube">
               <div className="bg-white rounded-full p-2">
                 <FaYoutube className="h-6 w-6 text-[#9E2A31]" />
               </div>
             </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.linkedin.com/company/sabooautozone" target="_blank" rel="noopener noreferrer" aria-label="Saboo AutoZone on LinkedIn">
               <div className="bg-white rounded-full p-2 ml-4">
                 <FaLinkedin className="h-6 w-6 text-[#9E2A31]" />
               </div>
@@ -60,9 +60,6 @@ const MiddleFooter = () => {
           <h2 className="text-lg font-semibold mb-4">VEHICLES</h2>
           <ul>
             <li><Link href="/bada-dost-i2-on-road-price-in-hyderabad" className="block py-1">Bada Dost i2</Link></li>
-            <li><Link href="/dost-plus-on-road-price-in-hyderabad" className="block py-1">Dost Plus</Link></li>
-            <li><Link href="/dost-strong-on-road-price-in-hyderabad" className="block py-1">Dost Strong</Link></li>
-            <li><Link href="/dost-plus-cng-on-road-price-in-hyderabad" className="block py-1">Dost Plus CNG</Link></li>
             <li><Link href="/dost-cng-on-road-price-in-hyderabad" className="block py-1">Dost CNG</Link></li>
           </ul>
         </div>
@@ -72,9 +69,6 @@ const MiddleFooter = () => {
           <h2 className="text-lg font-semibold mb-4">VEHICLES</h2>
           <ul>
             <li><Link href="/bada-dost-i4-on-road-price-in-hyderabad" className="block py-1">Bada Dost i4</Link></li>
-            <li><Link href="/dost-lite-on-road-price-in-hyderabad" className="block py-1">Dost LiTE</Link></li>
-            <li><Link href="/partner-4-tyre-commercial-truck-on-road-price-in-hyderabad" className="block py-1">Partner 4 Tyre</Link></li>
-            <li><Link href="/partner-6-tyre-commercial-truck-on-road-price-in-hyderabad" className="block py-1">Partner 6 Tyre</Link></li>
             <li><Link href="/mitr-staff-bus-on-road-price-in-hyderabad" className="block py-1">MiTR Staff/School Bus</Link></li>
           </ul>
         </div>

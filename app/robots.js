@@ -1,4 +1,4 @@
-const BASE_URL = 'https://sabooautozone.com';
+import { SITE_URL } from '../lib/seo';
 
 export default function robots() {
   return {
@@ -6,9 +6,13 @@ export default function robots() {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api', '/login', '/thank-you'],
+        // /login and /thank-you are deliberately NOT listed here: they carry
+        // a noindex tag, and crawlers can only see that tag if they're
+        // allowed to fetch the page.
+        disallow: ['/admin', '/api/'],
       },
     ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

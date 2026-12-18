@@ -1,0 +1,15 @@
+{
+  "name": "Saboo AutoZone — Ashok Leyland Dealer Hyderabad",
+  "short_name": "Saboo AutoZone",
+  "description": "Authorised Ashok Leyland dealer in Hyderabad & Telangana.",
+  "start_url": "/",
+  "scope": "/",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#9E2A31",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}

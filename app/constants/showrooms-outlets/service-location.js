@@ -27,7 +27,7 @@ export const serviceLocation = [
         link: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d475.82997205734335!2d78.6508153!3d17.4290666!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9f823260a3ef%3A0xd1bc3fdd08efae2b!2sAshok%20Leyland!5e0!3m2!1sen!2sin!4v1612954693892!5m2!1sen!2sin',
         location: 'Jodimetla',
         address: 'H,NO:2-150, SYR Gardens, Jodimetla, Ghatkesar, Warangal Hwy Road, Hyderabad, Telangana 501301',
-        direction: 'https://g.page/sabooautozoneattapur?share'
+        direction: 'https://www.google.com/maps?cid=15113024668118789675'
     },
     {
         link: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1902.798538311027!2d78.58967975818585!3d17.47898880537102!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9dc5f9a34407%3A0x7540d24d64e21028!2sAshok%20Leyland%20-%20Saboo%20AutoZone!5e0!3m2!1sen!2sin!4v1640776598812!5m2!1sen!2sin',

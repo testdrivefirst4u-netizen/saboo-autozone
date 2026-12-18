@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { IoIosHome } from 'react-icons/io';
+import { buildMetadata } from '../../../../lib/seo';
 import InsuranceForm from '../../../components/Forms/insurance';
 
 export default function page() {
@@ -11,7 +12,7 @@ export default function page() {
     </>
   );
 }
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Ashok Leyland Vehicle Insurance Hyderabad | Saboo AutoZone',
   description:
     'Get insurance for your Ashok Leyland commercial vehicle through Saboo AutoZone in Hyderabad. Easy renewals and claim support for LCVs, trucks & buses.',
@@ -21,17 +22,10 @@ export const metadata = {
     'LCV insurance renewal',
     'truck insurance Hyderabad',
   ],
-  alternates: {
-    canonical: 'https://sabooautozone.com/insurance',
-  },
-  openGraph: {
-    title: 'Ashok Leyland Vehicle Insurance Hyderabad | Saboo AutoZone',
-    description:
-      'Get insurance for your Ashok Leyland commercial vehicle through Saboo AutoZone in Hyderabad. Easy renewals and claim support for LCVs, trucks & buses.',
-    url: 'https://sabooautozone.com/insurance',
-    images: ['/img/insurance-banner.webp'],
-  },
-};
+  path: '/insurance',
+  image: '/img/insurance-banner.webp',
+  imageAlt: 'Ashok Leyland commercial vehicle insurance in Hyderabad',
+});
 
 const InsuranceBanner = () => {
   return (
@@ -40,7 +34,8 @@ const InsuranceBanner = () => {
       <div className='relative w-full h-64 md:h-80 lg:h-[400px]'>
         <Image
           src='/img/insurance-banner.webp'
-          alt='Insurance Banner'
+          alt='Ashok Leyland commercial vehicle insurance at Saboo AutoZone'
+          sizes='100vw'
           fill
           className='object-cover'
           priority

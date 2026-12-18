@@ -1,13 +1,12 @@
 import React from 'react';
+import { buildMetadata } from '../../../lib/seo';
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Privacy Policy | Saboo AutoZone',
   description:
     "Saboo AutoZone's privacy policy — how we collect, use, and protect the personal information you share with us as an authorised Ashok Leyland dealer in Hyderabad.",
-  alternates: {
-    canonical: 'https://sabooautozone.com/terms-and-conditions',
-  },
-};
+  path: '/terms-and-conditions',
+});
 
 export default function PrivacyPolicy() {
   return (

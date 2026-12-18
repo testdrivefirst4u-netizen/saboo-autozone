@@ -1,30 +1,18 @@
 import React from 'react';
 import Banner from '../../components/vehicles-components/Banner';
 import { SeoData } from '../../meta';
+import { buildMetadata } from '../../../lib/seo';
+import { showroomLocation } from '../../constants/showrooms-outlets/showrooms';
+import { serviceLocation } from '../../constants/showrooms-outlets/service-location';
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: SeoData.About.title,
   description: SeoData.About.description,
   keywords: SeoData.About.keywords,
-  alternates: {
-    canonical: 'https://sabooautozone.com/about',
-  },
-  openGraph: {
-    title: SeoData.About.title,
-    description: SeoData.About.description,
-    url: "https://sabooautozone.com/about",
-    siteName: "Saboo AutoZone",
-    images: [
-      {
-        url: SeoData.About.image,
-        width: 1200,
-        height: 630,
-        alt: "About Saboo AutoZone",
-      },
-    ],
-    type: "website",
-  },
-};
+  path: '/about',
+  image: SeoData.About.image,
+  imageAlt: 'About Saboo AutoZone',
+});
 
 
 
@@ -33,11 +21,12 @@ export default function Page() {
     <>
       <Banner
         imageSrc='/img/vehicles-banner.webp'
-        altText='vehicles-banner'
-        breadcrumbTitle='Light Commercial Vehicles (LCV)'
+        altText='Ashok Leyland commercial vehicles at Saboo AutoZone, Hyderabad'
+        breadcrumbTitle='About Us'
       />
 
       <div className='container mx-auto my-10 px-4 text-gray-700'>
+        <h1 className='text-3xl font-bold text-gray-800 mb-6'>About Saboo AutoZone</h1>
         <p className='mb-4'>
           Saboo Autozone Pvt. Ltd. headquartered in Hyderabad, Telangana, is an
           automotive services company that operates Ashok Leyland light
@@ -50,8 +39,9 @@ export default function Page() {
           service and customer satisfaction, we look forward to growing in a
           dynamic business environment and keep up with the need to anticipate
           and embrace change, and continuously reinvent ourselves. The Saboo
-          Autozone family has grown to 250+ employees that operate 13
-          Dealerships and 6 Service outlets in and around Hyderabad.
+          Autozone family has grown to 250+ employees that operate{' '}
+          {showroomLocation.length} Dealerships and {serviceLocation.length} Service outlets in
+          and around Hyderabad.
         </p>
         <p className='mb-4'>
           Saboo Autozone leadership comprises of seasoned automobile

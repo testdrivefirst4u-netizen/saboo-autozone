@@ -5,23 +5,16 @@ import { FiPhoneCall, FiMapPin } from 'react-icons/fi';
 import RequestCallback from '../../components/Forms/homepageForm';
 import { showroomLocation } from '../../constants/showrooms-outlets/showrooms';
 import { SeoData } from '../../meta';
+import { buildMetadata } from '../../../lib/seo';
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: SeoData.Contact.title,
   description: SeoData.Contact.description,
   keywords: SeoData.Contact.keywords,
-  alternates: {
-    canonical: 'https://sabooautozone.com/contact',
-  },
-  openGraph: {
-    title: SeoData.Contact.title,
-    description: SeoData.Contact.description,
-    url: 'https://sabooautozone.com/contact',
-    siteName: 'Saboo AutoZone',
-    images: [{ url: SeoData.Contact.image, width: 1200, height: 630 }],
-    type: 'website',
-  },
-};
+  path: '/contact',
+  image: SeoData.Contact.image,
+  imageAlt: 'Contact Saboo AutoZone',
+});
 
 export default function ContactPage() {
   return (
@@ -66,9 +59,9 @@ export default function ContactPage() {
               key={outlet.location}
               className='border border-gray-200 rounded-lg shadow-sm p-5 hover:shadow-md transition'
             >
-              <h3 className='text-lg font-semibold text-gray-800 mb-2'>
+              <h2 className='text-lg font-semibold text-gray-800 mb-2'>
                 {outlet.location}
-              </h3>
+              </h2>
               <p className='flex items-start gap-2 text-sm text-gray-600 mb-2'>
                 <FiMapPin className='mt-0.5 shrink-0 text-[#9E2A31]' />
                 {outlet.address}

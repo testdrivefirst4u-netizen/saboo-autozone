@@ -1,33 +1,18 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { IoIosHome } from 'react-icons/io';
+import { buildMetadata } from '../../../../lib/seo';
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Ashok Leyland Service Center in Hyderabad | Saboo AutoZone',
   description:
     'Genuine spare parts, trained technicians and complete service support for your Ashok Leyland vehicle in Hyderabad & Telangana at Saboo AutoZone.',
   keywords:
     'Ashok Leyland service center Hyderabad, Ashok Leyland spare parts Hyderabad, commercial vehicle service Hyderabad, Ashok Leyland genuine parts',
-  alternates: {
-    canonical: 'https://sabooautozone.com/services',
-  },
-  openGraph: {
-    title: 'Ashok Leyland Service Center in Hyderabad | Saboo AutoZone',
-    description:
-      'Genuine spare parts, trained technicians and complete service support for your Ashok Leyland vehicle in Hyderabad & Telangana at Saboo AutoZone.',
-    url: 'https://sabooautozone.com/services', // update with your real URL
-    siteName: 'Saboo AutoZone',
-    images: [
-      {
-        url: 'https://sabooautozone.com/img/services-banner.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Ashok Leyland Services Hyderabad',
-      },
-    ],
-    type: 'website',
-  },
-};
+  path: '/services',
+  image: '/img/services-banner.webp',
+  imageAlt: 'Ashok Leyland Services Hyderabad',
+});
 
 export default function Page() {
   return (
@@ -36,26 +21,39 @@ export default function Page() {
 
       {/* Services Section */}
       <div className='container mx-auto px-4 my-10'>
+        <h1 className='text-3xl font-bold text-gray-800'>
+          Ashok Leyland Services in Hyderabad
+        </h1>
+        <p className='text-gray-600 mt-2 mb-8 max-w-3xl'>
+          Finance, insurance, genuine spare parts and workshop support for your Ashok Leyland
+          commercial vehicle — all under one roof at Saboo AutoZone.{' '}
+          <Link href='/book-a-service' className='text-[#9E2A31] font-semibold hover:underline'>
+            Book a service
+          </Link>{' '}
+          or find your nearest{' '}
+          <Link href='/service-outlets' className='text-[#9E2A31] font-semibold hover:underline'>
+            service center
+          </Link>
+          .
+        </p>
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
           <Link href='/finance' className='block'>
             <Image
               src='/img/services-finance.webp'
-              alt='services-finance'
+              alt='Ashok Leyland commercial vehicle finance at Saboo AutoZone'
               width={600}
               height={400}
               className='w-full h-auto rounded-lg shadow-md hover:opacity-90 transition'
-              priority
             />
           </Link>
 
           <Link href='/insurance' className='block'>
             <Image
               src='/img/services-insurance.webp'
-              alt='services-insurance'
+              alt='Ashok Leyland commercial vehicle insurance at Saboo AutoZone'
               width={600}
               height={400}
               className='w-full h-auto rounded-lg shadow-md hover:opacity-90 transition'
-              priority
             />
           </Link>
         </div>
@@ -71,7 +69,7 @@ function ServiceBanner() {
       <div className='relative w-full'>
         <Image
           src='/img/services-banner.webp'
-          alt='services-banner'
+          alt='Ashok Leyland service and support at Saboo AutoZone, Hyderabad'
           width={1920}
           height={500}
           className='w-full h-auto object-cover'

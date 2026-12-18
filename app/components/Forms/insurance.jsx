@@ -122,7 +122,7 @@ export default function InsuranceForm() {
 
   return (
     <div className='max-w-5xl mx-auto my-10 bg-white border rounded-xl shadow p-6'>
-      <h3 className='text-2xl font-semibold'>Insurance Form</h3>
+      <h1 className='text-2xl font-semibold'>Ashok Leyland Vehicle Insurance</h1>
       <p className='text-gray-600 text-sm mb-6'>
         Please fill out the form and we'll get back to you right away!
       </p>
@@ -130,7 +130,7 @@ export default function InsuranceForm() {
       <form onSubmit={handleSubmit} noValidate className='space-y-8'>
         {/* Car Details */}
         <section>
-          <h4 className='font-semibold text-lg mb-4'>My Car Details</h4>
+          <h2 className='font-semibold text-lg mb-4'>My Vehicle Details</h2>
           <div className='grid md:grid-cols-3 gap-4'>
             <div>
               <label className='block mb-1 font-medium'>
@@ -197,7 +197,7 @@ export default function InsuranceForm() {
 
         {/* Existing Policy */}
         <section>
-          <h4 className='font-semibold text-lg mb-4'>Existing Policy</h4>
+          <h2 className='font-semibold text-lg mb-4'>Existing Policy</h2>
           <div className='grid md:grid-cols-3 gap-4'>
             <div>
               <label className='block mb-1 font-medium'>
@@ -257,7 +257,7 @@ export default function InsuranceForm() {
 
         {/* Contact Details */}
         <section>
-          <h4 className='font-semibold text-lg mb-4'>My Contact Details</h4>
+          <h2 className='font-semibold text-lg mb-4'>My Contact Details</h2>
           <div className='grid md:grid-cols-4 gap-4'>
             <div>
               <label className='block mb-1 font-medium'>

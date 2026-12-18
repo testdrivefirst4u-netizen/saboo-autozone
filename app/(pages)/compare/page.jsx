@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { IoIosHome } from 'react-icons/io';
 import { getAllVehicles } from '../../../lib/getVehicle';
+import { buildMetadata } from '../../../lib/seo';
 import CompareClient from '../../components/vehicles-components/CompareClient';
 
 // Vehicle content only changes via the admin CMS, which already calls
@@ -16,30 +17,33 @@ export async function generateMetadata({ searchParams }) {
 
   if (slugs.length >= 2) {
     const vehicles = await getAllVehicles();
-    const names = slugs
-      .map((slug) => vehicles.find((v) => v.slug === slug)?.title)
+    // Keep only slugs that really exist, de-duplicated, so junk query
+    // strings can't mint new "canonical" URLs.
+    const matched = [...new Set(slugs)]
+      .map((slug) => vehicles.find((v) => v.slug === slug))
       .filter(Boolean);
 
-    if (names.length >= 2) {
-      const title = `Compare ${names.join(' vs ')} | Saboo AutoZone`;
-      const description = `Side-by-side comparison of ${names.join(', ')} — power, payload, GVW, engine and pricing. Ashok Leyland commercial vehicles at Saboo AutoZone, Hyderabad.`;
-      return {
-        title,
-        description,
-        alternates: { canonical: `https://sabooautozone.com/compare?vehicles=${slugs.join(',')}` },
-        openGraph: { title, description, url: `https://sabooautozone.com/compare?vehicles=${slugs.join(',')}` },
-      };
+    if (matched.length >= 2) {
+      const names = matched.map((v) => v.title);
+      return buildMetadata({
+        title: `Compare ${names.join(' vs ')} | Saboo AutoZone`,
+        description: `Side-by-side comparison of ${names.join(', ')} — power, payload, GVW, engine and pricing. Ashok Leyland commercial vehicles at Saboo AutoZone, Hyderabad.`,
+        // Sorted so "A vs B" and "B vs A" share one canonical URL.
+        path: `/compare?vehicles=${matched.map((v) => v.slug).sort().join(',')}`,
+        image: matched[0].image,
+        imageAlt: `Compare ${names.join(' vs ')}`,
+      });
     }
   }
 
-  return {
+  return buildMetadata({
     title: 'Compare Ashok Leyland Vehicles | Saboo AutoZone',
     description:
       'Compare Ashok Leyland Dost, Bada Dost and Partner models side by side on features and specifications. Find the right vehicle for your business.',
     keywords:
       'compare Ashok Leyland Dost, Dost Plus vs Bada Dost, Ashok Leyland LCV comparison, Dost Strong vs Dost Plus',
-    alternates: { canonical: 'https://sabooautozone.com/compare' },
-  };
+    path: '/compare',
+  });
 }
 
 export default async function ComparePage({ searchParams }) {

@@ -7,21 +7,23 @@ import { FaTelegramPlane, FaRegEnvelope } from 'react-icons/fa';
 import { MdPhoneInTalk } from 'react-icons/md';
 import { showroomLocation } from '../../../constants/showrooms-outlets/showrooms';
 import StructuredData from '../../../components/StructuredData';
-
-// Pulls the real lat/lng already embedded in each outlet's Google Maps
-// iframe URL (params 3d=lat, 2d=lng) instead of hand-transcribing them.
-function extractGeo(embedUrl) {
-  const lat = embedUrl.match(/!3d(-?\d+\.?\d*)/)?.[1];
-  const lng = embedUrl.match(/!2d(-?\d+\.?\d*)/)?.[1];
-  if (!lat || !lng) return undefined;
-  return { '@type': 'GeoCoordinates', latitude: Number(lat), longitude: Number(lng) };
-}
+import {
+  buildMetadata,
+  breadcrumbSchema,
+  extractGeo,
+  absoluteUrl,
+  PHONE_E164,
+  EMAIL,
+  ORGANIZATION_ID,
+} from '../../../../lib/seo';
 
 const showroomsSchema = showroomLocation.map((loc) => ({
   '@context': 'https://schema.org',
   '@type': 'AutoDealer',
   name: `Saboo AutoZone - ${loc.location}`,
-  parentOrganization: { '@type': 'AutoDealer', name: 'Saboo AutoZone' },
+  url: absoluteUrl('/showrooms'),
+  image: absoluteUrl('/img/og-image.jpg'),
+  parentOrganization: { '@id': ORGANIZATION_ID },
   address: {
     '@type': 'PostalAddress',
     streetAddress: loc.address,
@@ -30,13 +32,13 @@ const showroomsSchema = showroomLocation.map((loc) => ({
     addressCountry: 'IN',
   },
   geo: extractGeo(loc.link),
-  telephone: loc.number,
-  email: 'sales@sabooautozone.com',
+  telephone: (loc.number || PHONE_E164).replace(/\s/g, ''),
+  email: EMAIL,
   hasMap: loc.direction,
   brand: { '@type': 'Brand', name: 'Ashok Leyland' },
 }));
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Ashok Leyland Showrooms in Hyderabad | Saboo AutoZone',
   description:
     'Visit Saboo AutoZone Ashok Leyland showrooms in Uppal, Kukatpally, LB Nagar, Attapur & more. Explore LCVs, trucks, offers and finance options.',
@@ -48,36 +50,25 @@ export const metadata = {
     'Ashok Leyland showroom Attapur',
     'Ashok Leyland dealers Telangana',
   ],
-  openGraph: {
-    title: 'Ashok Leyland Showrooms in Hyderabad | Saboo AutoZone',
-    description:
-      'Visit Saboo AutoZone Ashok Leyland showrooms in Uppal, Kukatpally, LB Nagar, Attapur & more. Explore LCVs, trucks, offers and finance options.',
-    url: 'https://sabooautozone.com/showrooms',
-    siteName: 'Saboo Autozone',
-    images: [
-      {
-        url: 'https://sabooautozone.com/img/outlets-banner.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Ashok Leyland Showrooms in Hyderabad',
-      },
-    ],
-    locale: 'en_IN',
-    type: 'website',
-  },
-  alternates: {
-    canonical: 'https://sabooautozone.com/showrooms',
-  },
-};
+  path: '/showrooms',
+  image: '/img/outlets-banner.webp',
+  imageAlt: 'Ashok Leyland Showrooms in Hyderabad',
+});
+
+const breadcrumbs = breadcrumbSchema([
+  { name: 'Home', path: '' },
+  { name: 'Outlets', path: '/outlets' },
+  { name: 'Showrooms', path: '/showrooms' },
+]);
 
 const Page = () => {
   return (
     <>
-      <StructuredData data={showroomsSchema} />
+      <StructuredData data={[...showroomsSchema, breadcrumbs]} />
       {/* Banner */}
       <Image
         src='/img/outlets-banner.webp'
-        alt='outlets-banner'
+        alt='Saboo AutoZone Ashok Leyland showrooms in Hyderabad'
         width={1600}
         height={500}
         className='w-full h-auto object-cover'
@@ -111,9 +102,9 @@ const Page = () => {
 const ShowroomOutlets = () => {
   return (
     <div className='max-w-6xl mx-auto px-4 my-10'>
-      <h3 className='mb-8 text-center text-2xl font-semibold'>
-        Showroom Outlets
-      </h3>
+      <h1 className='mb-8 text-center text-2xl font-semibold'>
+        Ashok Leyland Showrooms in Hyderabad &amp; Telangana
+      </h1>
 
       <div className='grid gap-8 md:grid-cols-2 lg:grid-cols-3'>
         {showroomLocation.map((location, index) => (
@@ -126,27 +117,31 @@ const ShowroomOutlets = () => {
               <iframe
                 src={location.link}
                 className='w-full h-full border-0'
-                title={`map-${index}`}
+                title={`Map of Saboo AutoZone ${location.location} showroom`}
                 loading='lazy'
               ></iframe>
             </div>
 
             {/* Info Box */}
             <div className='p-4'>
-              <h6 className='font-semibold text-lg mb-2'>
+              <h2 className='font-semibold text-lg mb-2'>
                 Saboo Autozone - {location.location}
-              </h6>
+              </h2>
               <p className='text-sm text-gray-600 mb-2'>{location.address}</p>
 
               <div className='space-y-1 text-sm text-gray-700'>
                 <p className='flex items-center gap-2'>
                   <MdPhoneInTalk className='text-blue-600' />
-                  {location.number}
+                  <a href={`tel:${location.number.replace(/\s/g, '')}`} className='hover:underline'>
+                    {location.number}
+                  </a>
                 </p>
 
                 <p className='flex items-center gap-2'>
                   <FaRegEnvelope className='text-red-600' />
-                  sales@sabooautozone.com
+                  <a href='mailto:sales@sabooautozone.com' className='hover:underline'>
+                    sales@sabooautozone.com
+                  </a>
                 </p>
 
                 <p className='flex items-center gap-2'>

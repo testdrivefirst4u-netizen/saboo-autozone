@@ -1,4 +1,12 @@
-import { getVehicleBySlug } from '../../../lib/getVehicle';
+import { notFound } from 'next/navigation';
+import { getVehicleBySlug, getAllVehicles } from '../../../lib/getVehicle';
+import {
+  buildMetadata,
+  breadcrumbSchema as buildBreadcrumbSchema,
+  absoluteUrl,
+  ORGANIZATION_ID,
+  SITE_NAME,
+} from '../../../lib/seo';
 import { VEHICLE_SEO_DEFAULTS } from '../../../lib/vehicleSeoDefaults';
 import { getFestivePhase, getDostPlusFestiveMeta, withFestiveKeywords } from '../../../lib/festiveSeo';
 import { getVehicleProsCons, getVehicleFAQs } from '../../constants/vehiclesData/prosConsFaq';
@@ -8,10 +16,17 @@ import Banner from '../../components/vehicles-components/Banner';
 
 // "₹ 8.65 Lakh* onwards" -> 865000. Returns undefined (no fabricated
 // price) when the field is blank or doesn't contain a parseable number.
+// Also copes with "₹ 8,65,000" and "1.2 Crore" style entries from the CMS.
 function parsePriceINR(priceStr) {
-  const match = String(priceStr || '').match(/(\d+(\.\d+)?)/);
+  const str = String(priceStr || '').replace(/,/g, '');
+  const match = str.match(/(\d+(\.\d+)?)/);
   if (!match) return undefined;
-  return Math.round(Number(match[1]) * 100000);
+  const amount = Number(match[1]);
+  if (!amount) return undefined;
+  if (/crore|\bcr\b/i.test(str)) return Math.round(amount * 10000000);
+  if (/lakh|lac/i.test(str)) return Math.round(amount * 100000);
+  // No unit: a small number is lakhs ("8.65"), a large one is rupees.
+  return amount >= 10000 ? Math.round(amount) : Math.round(amount * 100000);
 }
 import VehicleIntroCard from '../../components/vehicles-components/VehicleIntroCard';
 import VehicleForm from '../../components/Forms/vehicleForm';
@@ -30,6 +45,15 @@ import VehicleUseCases from '../../components/vehicles-components/VehicleUseCase
 // visit re-ran the Mongoose lookup and re-rendered from scratch.
 export const revalidate = 3600;
 
+// Pre-render every published vehicle at build time. Without this the route
+// was fully dynamic — the revalidate window above never applied and every
+// visit (and every crawl) waited on a fresh MongoDB lookup. Slugs published
+// later are still rendered on first request and then cached.
+export async function generateStaticParams() {
+  const vehicles = await getAllVehicles();
+  return vehicles.filter((v) => v.slug).map((v) => ({ id: v.slug }));
+}
+
 // ✅ Dynamic metadata
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -37,8 +61,8 @@ export async function generateMetadata({ params }) {
 
   if (!vehicle) {
     return {
-      title: 'Vehicle Not Found | Saboo AutoZone',
-      description: 'Sorry, the vehicle you are looking for does not exist.',
+      title: 'Page Not Found | Saboo AutoZone',
+      robots: { index: false, follow: true },
     };
   }
 
@@ -66,32 +90,27 @@ export async function generateMetadata({ params }) {
     withFestiveKeywords((defaults?.keywords || '').split(', ').filter(Boolean), Boolean(festive)).join(', ') ||
     undefined;
 
-  return {
+  return buildMetadata({
     title,
     description,
     keywords: keywords || undefined,
-    alternates: {
-      canonical: `https://sabooautozone.com/${vehicle.slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      images: [vehicle.image],
-    },
-  };
+    path: `/${vehicle.slug}`,
+    image: vehicle.image || vehicle.banner,
+    imageAlt: vehicle.alt || `Ashok Leyland ${vehicle.title}`,
+  });
 }
 
 export default async function VehiclePage({ params }) {
   const { id } = await params;
   const vehicle = await getVehicleBySlug(id);
 
+  // Real 404 (not a 200 "not found" page) so mistyped/retired URLs don't
+  // get indexed as thin duplicate pages.
   if (!vehicle) {
-    return (
-      <div className='text-center py-20'>
-        <h1 className='text-2xl font-semibold'>Vehicle not found</h1>
-      </div>
-    );
+    notFound();
   }
+
+  const pageUrl = absoluteUrl(`/${vehicle.slug}`);
 
   const exteriorImages =
     vehicle.exteriorImages && vehicle.exteriorImages.length > 0
@@ -122,8 +141,10 @@ export default async function VehiclePage({ params }) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: `Ashok Leyland ${vehicle.title}`,
-    description: vehicle.desc,
-    image: [vehicle.image, vehicle.banner].filter(Boolean),
+    ...(vehicle.desc && { description: vehicle.desc }),
+    url: pageUrl,
+    category: 'Commercial Vehicle',
+    image: [vehicle.image, vehicle.banner].filter(Boolean).map((src) => absoluteUrl(src)),
     brand: { '@type': 'Brand', name: vehicle.category === 'Electric' ? 'Switch Mobility' : 'Ashok Leyland' },
     ...(priceINR && {
       offers: {
@@ -131,25 +152,26 @@ export default async function VehiclePage({ params }) {
         priceCurrency: 'INR',
         price: priceINR,
         availability: 'https://schema.org/InStock',
-        url: `https://sabooautozone.com/${vehicle.slug}`,
-        seller: { '@type': 'AutoDealer', name: 'Saboo AutoZone' },
+        itemCondition: 'https://schema.org/NewCondition',
+        url: pageUrl,
+        seller: { '@type': 'AutoDealer', '@id': ORGANIZATION_ID, name: SITE_NAME },
       },
     }),
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sabooautozone.com' },
-      { '@type': 'ListItem', position: 2, name: 'Vehicles', item: 'https://sabooautozone.com/vehicles' },
-      { '@type': 'ListItem', position: 3, name: vehicle.title, item: `https://sabooautozone.com/${vehicle.slug}` },
-    ],
-  };
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '' },
+    { name: 'Vehicles', path: '/vehicles' },
+    { name: vehicle.title, path: `/${vehicle.slug}` },
+  ]);
+
+  // FAQPage with zero questions is invalid markup — only emit it when the
+  // page actually shows FAQs.
+  const schemas = [faqs.length > 0 ? faqSchema : null, productSchema, breadcrumbSchema].filter(Boolean);
 
   return (
     <div>
-      <StructuredData data={[faqSchema, productSchema, breadcrumbSchema]} />
+      <StructuredData data={schemas} />
       <Banner
         imageSrc={vehicle.banner}
         altText={vehicle.alt}

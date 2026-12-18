@@ -2,33 +2,18 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { IoIosHome } from 'react-icons/io';
+import { buildMetadata } from '../../../../lib/seo';
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Ashok Leyland Showrooms & Service Centers | Saboo AutoZone',
   description:
     'Find Saboo AutoZone Ashok Leyland showrooms and service centers across Hyderabad and Telangana. Get addresses, contact details & directions.',
   keywords:
     'Ashok Leyland showrooms Hyderabad, Ashok Leyland service centers Hyderabad, Ashok Leyland outlets, Saboo AutoZone showrooms',
-  alternates: {
-    canonical: 'https://sabooautozone.com/outlets',
-  },
-  openGraph: {
-    title: 'Ashok Leyland Showrooms & Service Centers | Saboo AutoZone',
-    description:
-      'Find Saboo AutoZone Ashok Leyland showrooms and service centers across Hyderabad and Telangana. Get addresses, contact details & directions.',
-    url: 'https://sabooautozone.com/outlets', // replace with your actual URL
-    siteName: 'Saboo AutoZone',
-    images: [
-      {
-        url: 'https://sabooautozone.com/img/outlets-banner.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Ashok Leyland Outlets Hyderabad',
-      },
-    ],
-    type: 'website',
-  },
-};
+  path: '/outlets',
+  image: '/img/outlets-banner.webp',
+  imageAlt: 'Ashok Leyland Outlets Hyderabad',
+});
 
 const Page = () => {
   return (
@@ -37,6 +22,9 @@ const Page = () => {
 
       {/* Main Section */}
       <div className='max-w-6xl mx-auto px-4 my-10'>
+        <h1 className='text-center text-2xl font-semibold mb-8'>
+          Saboo AutoZone Showrooms &amp; Service Centers
+        </h1>
         <div className='grid grid-cols-1 md:grid-cols-2 gap-8'>
           {/* Showrooms */}
           <Link
@@ -45,14 +33,14 @@ const Page = () => {
           >
             <Image
               src='/img/outlets-sales.webp'
-              alt='outlets-sales'
+              alt='Saboo AutoZone Ashok Leyland showrooms'
               width={600}
               height={400}
               className='w-full h-auto object-cover'
             />
-            <h4 className='py-3 bg-gray-700 text-white text-lg font-semibold group-hover:bg-gray-900 transition'>
+            <h2 className='py-3 bg-gray-700 text-white text-lg font-semibold group-hover:bg-gray-900 transition'>
               Showrooms
-            </h4>
+            </h2>
           </Link>
 
           {/* Service Centers */}
@@ -62,14 +50,14 @@ const Page = () => {
           >
             <Image
               src='/img/outlets-services.webp'
-              alt='outlets-services'
+              alt='Saboo AutoZone Ashok Leyland service centers'
               width={600}
               height={400}
               className='w-full h-auto object-cover'
             />
-            <h4 className='py-3 bg-gray-700 text-white text-lg font-semibold group-hover:bg-gray-900 transition'>
+            <h2 className='py-3 bg-gray-700 text-white text-lg font-semibold group-hover:bg-gray-900 transition'>
               Service Centers
-            </h4>
+            </h2>
           </Link>
         </div>
       </div>
@@ -83,7 +71,7 @@ const OutletsBanner = () => {
       {/* Banner */}
       <Image
         src='/img/outlets-banner.webp'
-        alt='outlets-banner'
+        alt='Saboo AutoZone Ashok Leyland outlets in Hyderabad and Telangana'
         width={1600}
         height={500}
         className='w-full h-auto object-cover'

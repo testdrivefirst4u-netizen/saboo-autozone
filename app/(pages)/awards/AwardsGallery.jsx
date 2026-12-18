@@ -15,7 +15,7 @@ const images = [
   '/img/awards/Ashok-Leyland-Service-Market-Share-Award.webp',
   '/img/awards/Ashok-Leyland-Spare-Parts-Sales-Award.webp',
   '/img/awards/Best-CSI-Award-Saboo-Auto-Zone.webp',
-  '/img/awards/Certificate-Of-Achievement-Cost-Estimate-Award-from-Ashok-Leyland.webp',
+  '/img/awards/Certificate-Of-Achievement-Cost-Estimate- Award-from-Ashok-Leyland.webp',
   '/img/awards/Certification-of-Achievement-Highest-Market-Share-Dost-Award-from-Ashok-Leyland.jpg',
   '/img/awards/Certification-of-Achievement-Highest-Vehicle-Sales-Partner-and-Mitr-Award-from-Ashok-Leyland.webp',
   '/img/awards/Certification-of-Appreciation-Best-Consumer-Satisfaction-Index-Award-from-Ashok-Leyland.webp',
@@ -27,9 +27,22 @@ const images = [
   '/img/awards/Highest-Market-Sale-Award-from-Ashok-Leyland-Dost.webp',
   '/img/awards/Highest-Vehicle-Sales-Saboo-AutoZone.webp',
   '/img/awards/No-Show-Recovery-Award-from-Ashok-Leyland.webp',
-  '/img/awards/Parts-Offtake-Award-from-Ashok-Leyland.webp',
+  '/img/awards/Parts-Offtake- Award-from-Ashok-Leyland.webp',
   '/img/awards/Saboo-AutoZone-Ashok-Leyland-Excellence-Awards.webp',
 ];
+
+// '/img/awards/Ashok-Leyland-Dealer-of-the-Year-Saboo-AutoZone (2).webp'
+//   -> 'Ashok Leyland Dealer of the Year Saboo AutoZone'
+function altFromSrc(src) {
+  return src
+    .split('/')
+    .pop()
+    .replace(/\.[a-z]+$/i, '')
+    .replace(/\s*\(\d+\)$/, '')
+    .replace(/[-\s]+/g, ' ')
+    .replace('Catogory', 'Category') // typo baked into two file names
+    .trim();
+}
 
 export default function AwardsGallery() {
   const [currentImage, setCurrentImage] = useState(null);
@@ -46,7 +59,7 @@ export default function AwardsGallery() {
             >
               <Image
                 src={src}
-                alt={`award-${index}`}
+                alt={altFromSrc(src)}
                 width={500}
                 height={400}
                 className='w-full h-auto object-cover hover:scale-105 transition-transform'
@@ -65,12 +78,14 @@ export default function AwardsGallery() {
           <div className='relative max-w-4xl w-full px-4'>
             <Image
               src={currentImage}
-              alt='award-view'
+              alt={altFromSrc(currentImage)}
               width={1200}
               height={800}
               className='w-full h-auto rounded-lg shadow-lg'
             />
             <button
+              type='button'
+              aria-label='Close'
               className='absolute top-2 right-2 text-white text-3xl'
               onClick={() => setCurrentImage(null)}
             >

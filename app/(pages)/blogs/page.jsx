@@ -3,22 +3,21 @@ import Image from 'next/image';
 import { IoIosHome } from 'react-icons/io';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { getAllBlogs } from '../../../lib/getBlogs';
+import { buildMetadata } from '../../../lib/seo';
 
 // Blog content only changes via the admin CMS, which already calls
 // revalidatePath('/blogs') on save/delete — this time-based window is
 // just a safety net. Without it, every visit re-fetched every post.
 export const revalidate = 3600;
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Commercial Vehicle Tips & Guides | Saboo AutoZone',
   description:
     'Practical advice on buying, financing and maintaining commercial vehicles. Read expert guides and insights from Saboo AutoZone, Hyderabad.',
   keywords:
     'commercial vehicle buying guide, LCV maintenance tips, truck finance guide, Ashok Leyland blog, CNG commercial vehicle benefits',
-  alternates: {
-    canonical: 'https://sabooautozone.com/blogs',
-  },
-};
+  path: '/blogs',
+});
 
 function formatDate(dateStr) {
   if (!dateStr) return '';

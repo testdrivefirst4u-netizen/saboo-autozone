@@ -19,9 +19,10 @@ const TopHeader = () => {
         {/* Right - Social Icons */}
         <div className="flex items-center space-x-4">
           <Link
-            href="https://facebook.com"
+            href="https://www.facebook.com/saboo.autozone"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Saboo AutoZone on Facebook"
             className="hover:text-gray-300 transition"
           >
             <FaFacebookF />
@@ -30,6 +31,7 @@ const TopHeader = () => {
             href="https://x.com/sabooautozone1"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Saboo AutoZone on X"
             className="hover:text-gray-300 transition"
           >
             <FaTwitter />
@@ -38,14 +40,16 @@ const TopHeader = () => {
             href="https://www.instagram.com/saboo_autozone/"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Saboo AutoZone on Instagram"
             className="hover:text-gray-300 transition"
           >
             <FaInstagram />
           </Link>
           <Link
-            href="https://www.linkedin.com/authwall?trk=bf&trkInfo=AQHafljg_svGhQAAAZkOo8lYoRfR3J6uX22flrFxnm6Hwq6-RI5Rpf_ECiDfb36jz7uky_uFt1EUTXSrJzEaCCXFU05xBzXWjqq_QVP2Hn2wCimRFF-989Uw9T8fXT1HE7QOFTc=&original_referer=&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fsabooautozone"
+            href="https://www.linkedin.com/company/sabooautozone"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Saboo AutoZone on LinkedIn"
             className="hover:text-gray-300 transition"
           >
             <FaLinkedinIn />

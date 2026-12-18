@@ -35,7 +35,7 @@ export const showroomLocation = [
     location: 'Jodimetla',
     address:
       'H,NO:2-150, SYR Gardens, Jodimetla, Ghatkesar, Warangal Hwy Road, Hyderabad, Telangana 501301',
-    direction: 'https://g.page/sabooautozoneattapur?share',
+    direction: 'https://www.google.com/maps?cid=15113024668118789675',
      number : '+91 91002 55555',
   },
   {

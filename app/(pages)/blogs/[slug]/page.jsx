@@ -5,6 +5,13 @@ import { IoIosHome } from 'react-icons/io';
 import { Calendar, User, ArrowLeft } from 'lucide-react';
 import { getBlogBySlug, getAllBlogs } from '../../../../lib/getBlogs';
 import StructuredData from '../../../components/StructuredData';
+import {
+  buildMetadata,
+  breadcrumbSchema as buildBreadcrumbSchema,
+  absoluteUrl,
+  ORGANIZATION_ID,
+  SITE_NAME,
+} from '../../../../lib/seo';
 
 // Blog content only changes via the admin CMS, which already calls
 // revalidatePath() on save/delete — this time-based window is just a
@@ -12,33 +19,45 @@ import StructuredData from '../../../components/StructuredData';
 // visit re-ran the Mongoose lookup and re-rendered from scratch.
 export const revalidate = 3600;
 
+// Pre-render every published post at build time (see the same note on the
+// vehicle page) — posts published later render on first request.
+export async function generateStaticParams() {
+  const blogs = await getAllBlogs();
+  return blogs.filter((b) => b.slug).map((b) => ({ slug: b.slug }));
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const post = await getBlogBySlug(slug);
 
   if (!post) {
-    return { title: 'Blog Post Not Found | Saboo AutoZone' };
+    return {
+      title: 'Page Not Found | Saboo AutoZone',
+      robots: { index: false, follow: true },
+    };
   }
 
   const title = post.seo?.title || `${post.title} | Saboo AutoZone Blog`;
   const description = post.seo?.description || post.excerpt;
 
-  return {
+  return buildMetadata({
     title,
     description,
     keywords: post.seo?.keywords,
-    alternates: {
-      canonical: `https://sabooautozone.com/blogs/${post.slug}`,
+    path: `/blogs/${post.slug}`,
+    image: post.coverImage,
+    imageAlt: post.title,
+    type: 'article',
+    article: {
+      ...(post.createdAt && { publishedTime: new Date(post.createdAt).toISOString() }),
+      ...((post.updatedAt || post.createdAt) && {
+        modifiedTime: new Date(post.updatedAt || post.createdAt).toISOString(),
+      }),
+      authors: [post.author || SITE_NAME],
+      ...(post.category && { section: post.category }),
+      ...(post.tags?.length > 0 && { tags: post.tags }),
     },
-    openGraph: {
-      title,
-      description,
-      url: `https://sabooautozone.com/blogs/${post.slug}`,
-      siteName: 'Saboo AutoZone',
-      images: post.coverImage ? [{ url: post.coverImage, width: 1200, height: 630 }] : undefined,
-      type: 'article',
-    },
-  };
+  });
 }
 
 function formatDate(dateStr) {
@@ -67,30 +86,28 @@ export default async function BlogDetailPage({ params }) {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
-    description: post.excerpt,
-    image: post.coverImage
-      ? [post.coverImage.startsWith('http') ? post.coverImage : `https://sabooautozone.com${post.coverImage}`]
-      : undefined,
+    description: post.seo?.description || post.excerpt,
+    image: post.coverImage ? [absoluteUrl(post.coverImage)] : undefined,
     datePublished: post.createdAt,
     dateModified: post.updatedAt || post.createdAt,
-    author: { '@type': 'Organization', name: post.author || 'Saboo AutoZone' },
+    inLanguage: 'en-IN',
+    ...(post.category && { articleSection: post.category }),
+    ...(post.tags?.length > 0 && { keywords: post.tags.join(', ') }),
+    author: { '@type': 'Organization', name: post.author || SITE_NAME, url: absoluteUrl('') },
     publisher: {
       '@type': 'Organization',
-      name: 'Saboo AutoZone',
-      logo: { '@type': 'ImageObject', url: 'https://sabooautozone.com/img/logo.webp' },
+      '@id': ORGANIZATION_ID,
+      name: SITE_NAME,
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/img/logo.webp') },
     },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://sabooautozone.com/blogs/${post.slug}` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(`/blogs/${post.slug}`) },
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sabooautozone.com' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://sabooautozone.com/blogs' },
-      { '@type': 'ListItem', position: 3, name: post.title, item: `https://sabooautozone.com/blogs/${post.slug}` },
-    ],
-  };
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '' },
+    { name: 'Blog', path: '/blogs' },
+    { name: post.title, path: `/blogs/${post.slug}` },
+  ]);
 
   return (
     <div>
@@ -143,7 +160,14 @@ export default async function BlogDetailPage({ params }) {
       <div className='max-w-4xl mx-auto px-4 py-12'>
         {post.coverImage && (
           <div className='relative w-full h-56 sm:h-80 md:h-96 rounded-3xl overflow-hidden mb-10'>
-            <Image src={post.coverImage} alt={post.title} fill priority className='object-cover' />
+            <Image
+              src={post.coverImage}
+              alt={post.title}
+              fill
+              priority
+              sizes='(max-width: 896px) 100vw, 896px'
+              className='object-cover'
+            />
           </div>
         )}
 

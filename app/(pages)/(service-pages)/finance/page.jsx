@@ -1,9 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { IoIosHome } from 'react-icons/io';
+import { buildMetadata } from '../../../../lib/seo';
 import FinanceForm from '../../../components/Forms/Finance'; // adjust path as per your folder structure
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: 'Ashok Leyland Truck & LCV Finance Hyderabad | Saboo AutoZone',
   description:
     'Get simple, hassle-free finance for Ashok Leyland trucks and LCVs in Hyderabad with high funding options. Apply through Saboo AutoZone today.',
@@ -14,17 +15,10 @@ export const metadata = {
     'Dost finance',
     'truck loan EMI',
   ],
-  alternates: {
-    canonical: 'https://sabooautozone.com/finance',
-  },
-  openGraph: {
-    title: 'Ashok Leyland Truck & LCV Finance Hyderabad | Saboo AutoZone',
-    description:
-      'Get simple, hassle-free finance for Ashok Leyland trucks and LCVs in Hyderabad with high funding options. Apply through Saboo AutoZone today.',
-    url: 'https://sabooautozone.com/finance',
-    images: ['/img/finance-banner.webp'],
-  },
-};
+  path: '/finance',
+  image: '/img/finance-banner.webp',
+  imageAlt: 'Ashok Leyland commercial vehicle finance in Hyderabad',
+});
 
 export default function FinancePage() {
   return (
@@ -33,7 +27,8 @@ export default function FinancePage() {
       <div className='relative w-full h-[250px] md:h-[350px]'>
         <Image
           src='/img/finance-banner.webp'
-          alt='Finance Banner'
+          alt='Ashok Leyland truck and LCV finance at Saboo AutoZone'
+          sizes='100vw'
           fill
           className='object-cover'
           priority
@@ -64,9 +59,9 @@ export default function FinancePage() {
         <div className='p-5 grid grid-cols-1 lg:grid-cols-2 gap-6'>
           {/* Left Section - Form */}
           <div className='pr-5 border-r'>
-            <h3 className='text-xl font-bold mb-1'>
+            <h1 className='text-xl font-bold mb-1'>
               Ashok Leyland Commercial Trucks Financial Services
-            </h3>
+            </h1>
             <p className='text-sm text-gray-600 mb-4'>
               Please fill out the form and we'll get back to you right away!
             </p>
@@ -78,7 +73,7 @@ export default function FinancePage() {
           <div className='flex justify-center items-center'>
             <Image
               src='/img/finance-images.webp'
-              alt='Finance Services'
+              alt='Easy finance options for Ashok Leyland commercial vehicles'
               width={600}
               height={400}
               className='rounded shadow'
